@@ -28,7 +28,7 @@ Hệ thống phân tầng **MCAL $\to$ Devices $\to$ App $\to$ Core**; các ngư
 
 ## 2. Kiến trúc Đa luồng FreeRTOS (Concurrency & Data Flow)
 
-Hệ thống phân chia 5 Task độc lập với mức ưu tiên phân cấp rõ ràng theo chuẩn thời gian thực (**Rate-Monotonic / Deadline-Monotonic Scheduling**). Dữ liệu được trao đổi an toàn qua cơ chế sao chép Mailbox (`qRangeMailbox`, `qImuMailbox`) và đồng bộ hóa qua `EventGroup` (`egSafety`, `egAlive`).
+Hệ thống phân chia 4 Task độc lập với mức ưu tiên phân cấp rõ ràng theo chuẩn thời gian thực (**Rate-Monotonic / Deadline-Monotonic Scheduling**). Dữ liệu được trao đổi an toàn qua cơ chế sao chép Mailbox (`qRangeMailbox`, `qImuMailbox`) và đồng bộ hóa qua `EventGroup` (`egSafety`, `egAlive`).
 
 ```mermaid
 flowchart TD
@@ -38,12 +38,11 @@ flowchart TD
         BTN["User Button (PA8)"] -->|EXTI8 / GPIO Poll| GPIO_DRV["GPIO Driver"]
     end
 
-    subgraph RTOS_TASKS["5 FreeRTOS Tasks (100% Static Allocation)"]
+    subgraph RTOS_TASKS["4 FreeRTOS Tasks (100% Static Allocation)"]
         tSensor["tSensor (Priority 2, T=10ms)<br/>- Đọc HC-SR04, chưa có median<br/>- Đọc MPU6050 và hiệu chuẩn từng mẫu"]
         tSafety["tSafety (Priority 4 - Cao nhất, T=10ms)<br/>- Chống dội nút bấm (Debounce 25ms)<br/>- Giám sát góc nghiêng lật Tilt > 30°<br/>- Giám sát Liveness Task Heartbeat<br/>- Refresh Hardware IWDG"]
         tDecision["tDecision (Priority 1, T=20ms)<br/>- Máy trạng thái hữu hạn FSM<br/>- Tích phân góc xoay Yaw Closed-loop 90°<br/>- Điều khiển TB6612 Slew-rate PWM<br/>- Cập nhật LED & Còi báo"]
-        tLog["tLog / Telemetry (Priority 0, T=100ms)<br/>- Log mỗi giây hoặc khi safety đổi<br/>- USART1 TX polling có timeout"]
-        tBuzzer["tBuzzer (Priority 0, T=100ms)<br/>- Bộ tuần tự mẫu còi (Non-blocking sequencer)"]
+        tHmi["tHmi (Priority 0, T=100ms)<br/>- Bộ tuần tự mẫu còi (non-blocking)<br/>- Log mỗi giây hoặc khi safety đổi<br/>- USART1 TX polling có timeout"]
     end
 
     subgraph IPC_CHANNELS["Cơ chế Giao tiếp Giữa các Task (IPC)"]
@@ -81,14 +80,14 @@ flowchart TD
     tSafety -->|Refresh định kỳ 100ms| IWDG_HW
 
     tDecision -->|Lệnh tốc độ & chiều| TB6612
-    tDecision -->|Set pattern| tBuzzer
+    tDecision -->|Set pattern| tHmi
     tDecision -->|Set pattern| LED_HW
-    tBuzzer -->|Xung còi| BUZZ_HW
+    tHmi -->|Xung còi| BUZZ_HW
 
-    egSafety -->|Đọc trạng thái lỗi| tLog
-    qRange -.->|Snapshot telemetry| tLog
-    qImu -.->|Snapshot telemetry| tLog
-    tLog -->|Stream chuỗi log ký tự| UART_HW
+    egSafety -->|Đọc trạng thái lỗi| tHmi
+    qRange -.->|Snapshot telemetry| tHmi
+    qImu -.->|Snapshot telemetry| tHmi
+    tHmi -->|Stream chuỗi log ký tự| UART_HW
 ```
 
 ---
@@ -195,9 +194,9 @@ stateDiagram-v2
 Chạy `cmake --build --preset release` rồi `arm-none-eabi-size -B build/release/obstacle_car.elf` trong `Firmware/` để lấy số hiện tại. CI cũng in footprint sau mỗi build. Số RAM của linker **không** thay thế phép đo stack còn lại khi chạy trên board. FreeRTOS dùng cấp phát tĩnh; đây không phải chứng nhận tuân thủ MISRA.
 
 ### Chi tiết Phân bổ Ngân sách RAM Tĩnh:
-- **Application Task Stacks (5 tasks)**: $5 \times 256 \times 4\text{ bytes} = 5,120\text{ bytes}$.
-- **Kernel Idle + Timer Stacks**: $2 \times 128 \times 4\text{ bytes} = 1,024\text{ bytes}$.
-- **Task Control Blocks (TCB - 7 tasks)**: $\approx 7 \times 84\text{ bytes} \approx 588\text{ bytes}$.
+- **Application Task Stacks (4 tasks)**: $4 \times 256 \times 4\text{ bytes} = 4,096\text{ bytes}$.
+- **Kernel Idle Stack** (không còn timer task, `configUSE_TIMERS 0`): $128 \times 4\text{ bytes} = 512\text{ bytes}$.
+- **Task Control Blocks (TCB - 5 tasks)**: kích thước theo `sizeof(StaticTask_t)`, kiểm tra trong `main.c`.
 - **IPC Objects (Mailboxes + EventGroups)**: $\approx 250\text{ bytes}$.
 - **Buffers, HAL State & MSP Interrupt Stack**: $2,000\text{ bytes}$.
 
@@ -299,7 +298,7 @@ STM32-Obstacle-Avoidance-Car/
     │   ├── board_config.h       # Ánh xạ GPIO, Timer, I2C, UART
     │   └── project_types.h      # Kiểu status/mẫu cảm biến
     ├── Core/                    # Điểm khởi tạo hệ thống, clock 72MHz, RTOS scheduler
-    │   ├── Src/main.c           # Khởi tạo 5 Task tĩnh và điều phối hệ thống
+    │   ├── Src/main.c           # Khởi tạo 4 Task tĩnh và điều phối hệ thống
     │   └── Inc/FreeRTOSConfig.h # Cấu hình FreeRTOS tĩnh
     ├── Drivers/
     │   ├── MCAL/                # Lớp trừu tượng hóa vi điều khiển (GPIO, PWM, I2C, Timebase, UART)

@@ -17,10 +17,10 @@
 #include "sensor_manager.h"
 #include "mpu6050.h"
 
-/* Nhip in trang thai dinh ky cua tLog. Khong phai deadline dieu khien. */
+/* Nhip in trang thai dinh ky cua tHmi. Khong phai deadline dieu khien. */
 #define LOG_HEARTBEAT_MS 1000U
 
-/* Ket qua lan goi motor_apply() gan nhat, do tDecision ghi va tLog doc.
+/* Ket qua lan goi motor_apply() gan nhat, do tDecision ghi va tHmi doc.
  * Chi de quan sat: no cho thay duong an toan co dang cat lenh motor hay khong
  * (STATUS_NOT_READY = bi cat, STATUS_OK = da dat ra phan cung).
  * uint32_t ghi/doc nguyen tu tren Cortex-M3 va khong co quyet dinh nao dua tren
@@ -33,14 +33,12 @@ static StaticTask_t task_controls[APP_TASK_COUNT];
 static StackType_t task_stacks[APP_TASK_COUNT][APP_TASK_STACK_WORDS];
 static StaticTask_t idle_control;
 static StackType_t idle_stack[configMINIMAL_STACK_SIZE];
-static StaticTask_t timer_control;
-static StackType_t timer_stack[configTIMER_TASK_STACK_DEPTH];
 _Static_assert(sizeof(StackType_t) == 4U, "Update RAM model for this port");
 _Static_assert(HSE_VALUE == BOARD_HSE_HZ, "Clock assumptions differ");
 _Static_assert(configPRIO_BITS == __NVIC_PRIO_BITS, "Incorrect NVIC priority width");
 _Static_assert(
-    sizeof(task_stacks) + sizeof(idle_stack) + sizeof(timer_stack) +
-    sizeof(task_controls) + sizeof(idle_control) + sizeof(timer_control) +
+    sizeof(task_stacks) + sizeof(idle_stack) +
+    sizeof(task_controls) + sizeof(idle_control) +
     2U * sizeof(StaticQueue_t) + sizeof(sample_t) + sizeof(imu_sample_t) +
     2U * sizeof(StaticEventGroup_t) + /* egSafety + egAlive */
     APP_KERNEL_DATA_RESERVE_BYTES + APP_MSP_RESERVE_BYTES
@@ -51,12 +49,6 @@ void vApplicationGetIdleTaskMemory(StaticTask_t **control, StackType_t **stack, 
     *control = &idle_control;
     *stack = idle_stack;
     *depth = configMINIMAL_STACK_SIZE;
-}
-void vApplicationGetTimerTaskMemory(StaticTask_t **control, StackType_t **stack, uint32_t *depth)
-{
-    *control = &timer_control;
-    *stack = timer_stack;
-    *depth = configTIMER_TASK_STACK_DEPTH;
 }
 void vApplicationAssert(const char *file, uint32_t line)
 {
@@ -138,22 +130,27 @@ static void task_decision(void *argument)
         (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(DECISION_TARGET_PERIOD_MS));
     }
 }
-static void task_log(void *argument)
+static void task_hmi(void *argument)
 {
     TickType_t last_wake = xTaskGetTickCount();
     uint32_t previous_bits = UINT32_MAX;    /* gia tri khong the xay ra -> in ngay lan dau */
     uint32_t since_heartbeat_ms = 0U;
 
     (void)argument;
-    /* Writer UART duy nhat luc runtime. In khi egSafety doi, cong them nhip
+    /* tHmi = buzzer + log UART (gop tu tLog/tBuzzer: tiet kiem mot stack va TCB).
+     * buzzer_update() chay TRUOC o moi vong vi no ngan va khong block; log UART
+     * la busy-wait (toi da UART_TIMEOUT_MS moi lan goi), nen neu UART ket thi
+     * vong nay tre va buoc mau coi tiep theo tre theo — chua do, uoc luong.
+     * Writer UART duy nhat luc runtime. In khi egSafety doi, cong them nhip
      * dinh ky de biet he thong con song. HAL_UART_Transmit la busy-wait chu
      * khong phai block cua RTOS, nen giu luong log thap va task nay o priority 0.
      */
     for (;;) {
+        (void)buzzer_update(timebase_now_ms());
         const uint32_t bits =
             (egSafety != NULL) ? (uint32_t)xEventGroupGetBits(egSafety) : 0U;
 
-        since_heartbeat_ms += TASK_LOG_PERIOD_MS;
+        since_heartbeat_ms += TASK_HMI_PERIOD_MS;
         if ((bits != previous_bits) || (since_heartbeat_ms >= LOG_HEARTBEAT_MS)) {
             sample_t range;
             imu_sample_t imu;
@@ -179,20 +176,7 @@ static void task_log(void *argument)
             previous_bits = bits;
             since_heartbeat_ms = 0U;
         }
-        (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_LOG_PERIOD_MS));
-    }
-}
-static void task_buzzer(void *argument)
-{
-    TickType_t last_wake = xTaskGetTickCount();
-
-    (void)argument;
-    /* buzzer_update() chi day deadline cua mau coi roi tra ve ngay - khong bao
-     * gio duoc cho het thoi luong mot tieng bip trong than vong lap nay.
-     */
-    for (;;) {
-        (void)buzzer_update(timebase_now_ms());
-        (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_BUZZER_PERIOD_MS));
+        (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_HMI_PERIOD_MS));
     }
 }
 int main(void)
@@ -203,14 +187,14 @@ int main(void)
     const watchdog_config_t dog_config = { .timeout_ms = WATCHDOG_TIMEOUT_MS };
     const exti_config_t button_exti = { .line = 8U, .priority = IRQ_PRIO_BUTTON };
     static const TaskFunction_t functions[APP_TASK_COUNT] = {
-        task_safety, task_sensor, task_decision, task_log, task_buzzer
+        task_safety, task_sensor, task_decision, task_hmi
     };
     static const char * const names[APP_TASK_COUNT] = {
-        TASK_SAFETY_NAME, TASK_SENSOR_NAME, TASK_DECISION_NAME, TASK_LOG_NAME, TASK_BUZZER_NAME
+        TASK_SAFETY_NAME, TASK_SENSOR_NAME, TASK_DECISION_NAME, TASK_HMI_NAME
     };
     static const UBaseType_t priorities[APP_TASK_COUNT] = {
         TASK_SAFETY_PRIORITY, TASK_SENSOR_PRIORITY, TASK_DECISION_PRIORITY,
-        TASK_LOG_PRIORITY, TASK_BUZZER_PRIORITY
+        TASK_HMI_PRIORITY
     };
     status_t app_status;
     configASSERT(HAL_Init() == HAL_OK);

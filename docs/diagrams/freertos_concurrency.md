@@ -5,8 +5,7 @@
 Cấu hình kernel ở [`Firmware/Core/Inc/FreeRTOSConfig.h`](../../Firmware/Core/Inc/FreeRTOSConfig.h),
 task layout ở [`Firmware/Config/app_config.h`](../../Firmware/Config/app_config.h).
 
-> **Trạng thái:** 5 task đã được tạo và scheduler chạy, nhưng thân cả 5 task mới
-> chỉ là `vTaskDelay()`. Đối tượng kernel (2 mailbox + 1 event group) đã tồn tại
+> **Trạng thái:** 4 task (Safety, Sensor, Decision, Hmi) được tạo tĩnh và scheduler chạy; `configUSE_TIMERS 0`. Đối tượng kernel (2 mailbox + 1 event group) đã tồn tại
 > thật và các hàm App thao tác lên chúng đã viết xong.
 
 ---
@@ -31,13 +30,12 @@ flowchart TB
         EGS["egSafety<br/>EventGroup · 3 bit chốt"]
     end
 
-    subgraph TASKS["5 STATIC TASK — stack 256 word mỗi task"]
+    subgraph TASKS["4 STATIC TASK — stack 256 word mỗi task"]
         direction TB
         T1["tSafety · prio 4"]
         T2["tSensor · prio 2"]
         T3["tDecision · prio 1"]
-        T4["tLog · prio 0"]
-        T5["tBuzzer · prio 0"]
+        T4["tHmi · prio 0 (log + buzzer)"]
     end
 
     HWOUT["TB6612 · STBY + PWM + IN1/IN2"]
@@ -71,18 +69,17 @@ flowchart TB
 | Task | Prio | Chu kỳ skeleton | Chu kỳ đích | Stack | Chủ sở hữu | Nhiệm vụ |
 | --- | --- | --- | --- | --- | --- | --- |
 | `tSafety` | **4** | 100 ms | **10 ms** `[DO]` | 256 w / 1024 B | Nhân | Chốt STOP/fault, kiểm tra freshness và tilt |
-| *(kernel)* `Tmr Svc` | 3 | sự kiện | — | 128 w / 512 B | — | Software timer |
 | `tSensor` | 2 | 100 ms | range 60 ms, IMU 10 ms `[DO]` | 256 w / 1024 B | Nhân | Lấy mẫu, ghi 2 mailbox bản copy |
 | `tDecision` | 1 | 100 ms | **20 ms** `[DO]` | 256 w / 1024 B | Nhân | FSM + `robot_car_update()` |
-| `tLog` | 0 | 100 ms | — | 256 w / 1024 B | Nhân | Telemetry có giới hạn, **writer UART duy nhất** |
-| `tBuzzer` | 0 | 100 ms | — | 256 w / 1024 B | Nhân | Mẫu còi theo deadline, phải block/yield ở prio 0 |
+| `tHmi` | 0 | 100 ms | — | 256 w / 1024 B | Nhân | `buzzer_update()` rồi telemetry; **writer UART duy nhất**; phải block/yield ở prio 0 |
 | *(kernel)* `IDLE` | 0 | — | — | 128 w / 512 B | — | — |
 
 > Chu kỳ 100 ms hiện tại **chỉ là sleep của skeleton**, không phải deadline an toàn
 > hay điều khiển. `tSafety` và `tDecision` phải xuống 10 ms / 20 ms trước khi có motor thật.
 >
-> `tLog` và `tBuzzer` cùng priority 0 với Idle task nên phụ thuộc
-> `configUSE_TIME_SLICING = 1`; cả hai **bắt buộc** block hoặc yield, không được spin.
+> `tHmi` cùng priority 0 với Idle task nên phụ thuộc
+> `configUSE_TIME_SLICING = 1`; **bắt buộc** block hoặc yield, không được spin. Log UART là busy-wait (tối đa `UART_TIMEOUT_MS` mỗi lần gọi) nên có thể làm trễ bước còi — ước lượng, chưa đo.
+> Không có timer task: cấm `xEventGroupSetBitsFromISR`/`ClearBitsFromISR` và `xTimer*`.
 
 ## 3. SysTick wrapper — HAL và kernel dùng chung một timer
 
@@ -235,20 +232,20 @@ flowchart TB
 
 ```c
 _Static_assert(
-    sizeof(task_stacks) + sizeof(idle_stack) + sizeof(timer_stack) +
-    sizeof(task_controls) + sizeof(idle_control) + sizeof(timer_control) +
+    sizeof(task_stacks) + sizeof(idle_stack) +
+    sizeof(task_controls) + sizeof(idle_control) +
     2U * sizeof(StaticQueue_t) + sizeof(sample_t) + sizeof(imu_sample_t) +
-    sizeof(StaticEventGroup_t) + APP_KERNEL_DATA_RESERVE_BYTES + APP_MSP_RESERVE_BYTES
+    2U * sizeof(StaticEventGroup_t) + /* egSafety + egAlive */ APP_KERNEL_DATA_RESERVE_BYTES + APP_MSP_RESERVE_BYTES
     < APP_SRAM_BYTES, "Static RAM planning budget exceeded");
 ```
 
 | Hạng mục | Kích thước |
 | --- | --- |
-| 5 task stack × 256 word | 5 120 B |
-| Idle + Timer stack, 2 × 128 word | 1 024 B |
-| 7 × `StaticTask_t` | — `sizeof` kiểm tra trong `main.c` |
+| 4 task stack × 256 word | 4 096 B |
+| Idle stack, 1 × 128 word | 512 B |
+| 5 × `StaticTask_t` | — `sizeof` kiểm tra trong `main.c` |
 | 2 mailbox + `sample_t` + `imu_sample_t` | — |
-| `StaticEventGroup_t` | — |
+| 2 × `StaticEventGroup_t` | — |
 | Dự phòng kernel/HAL/data/alignment | 4 096 B |
 | Dự phòng MSP (ISR stack) | 1 024 B |
 | **Trần** | **20 480 B** |

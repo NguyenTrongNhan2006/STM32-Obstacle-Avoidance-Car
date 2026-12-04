@@ -2,7 +2,7 @@
 
 Dự án STM32F103C8T6 + FreeRTOS do Nhân làm một mình, không có deadline cố định. Đọc [About/README.md](About/README.md), [FIRMWARE_GUIDE](About/FIRMWARE_GUIDE.md) và [timeline](About/TEAM_TIMELINE.md) trước khi phát triển.
 
-Trạng thái hiện tại: đã có đường sensor, motor, FSM, safety và 5 Task build được; host tests kiểm tra một phần hành vi. Chưa xác nhận xe chạy hoặc thời gian đáp ứng trên board. Xem `About/CURRENT_STATUS.md` trước khi thay đổi code hoặc tài liệu.
+Trạng thái hiện tại: đã có đường sensor, motor, FSM, safety và 4 Task (Safety, Sensor, Decision, Hmi) build được; host tests kiểm tra một phần hành vi. Chưa xác nhận xe chạy hoặc thời gian đáp ứng trên board. Xem `About/CURRENT_STATUS.md` trước khi thay đổi code hoặc tài liệu.
 
 ## Ràng buộc
 
@@ -38,7 +38,7 @@ Mục tiêu: logic điều khiển chạy được trên PC (host SIL) và trên
 - Lọc range bất đối xứng: "gần" nhận ngay, "thoáng" cần xác nhận nhiều mẫu. Ngưỡng là [DO].
 - Host test biên dịch với `-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined`; seed cố định; plant simulator nằm trong `Firmware/Tests/Host/`, không include HAL.
 - Thời gian thực thi, latency, stack, RAM trong tài liệu là ước lượng cho tới khi có số đo (logic analyzer, `uxTaskGetStackHighWaterMark`, `.map`/`.su`). Không ghi "đã đo" nếu chưa đo; số của host sim ghi rõ là mô phỏng.
-- Sau khi gộp tLog+tBuzzer thành tHmi và tắt timer task: sửa `APP_TASK_COUNT`, static assert RAM trong `main.c` (đếm đủ 2 event group), `CURRENT_STATUS.md` và `docs/diagrams/`.
+- tLog+tBuzzer đã gộp thành tHmi và timer task đã tắt (`configUSE_TIMERS 0`): cấm xEventGroup*BitsFromISR và API xTimer*; `check_constraints.sh` kiểm tra.
 - Shared API (motor_config_t, safety_monitor.h) đổi phải nêu rõ trong commit message (không còn reviewer thứ hai). Nhân là owner duy nhất.
 - Không commit/push/tạo PR nếu chưa được yêu cầu. Nhánh làm việc: `claude/fervent-dijkstra-sas64d`.
 

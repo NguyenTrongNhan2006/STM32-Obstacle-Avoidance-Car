@@ -15,7 +15,7 @@ extern EventGroupHandle_t egSafety;
 /* Task-alive supervision. Chi giam sat hai task nam tren duong an toan:
  *   tSensor   — khong co mau moi thi moi quyet dinh sau do deu dua tren du lieu chet
  *   tDecision — khong chay thi khong ai goi motor_apply(), lenh cu o nguyen phan cung
- * tLog va tBuzzer KHONG duoc giam sat: chung treo thi xe van an toan, va dua
+ * tHmi (log + buzzer) KHONG duoc giam sat: no treo thi xe van an toan, va dua
  * chung vao chi lam tang rui ro reset oan.
  * tSafety khong tu check-in — chinh no chay moi refresh duoc watchdog, nen no
  * treo la watchdog tu het gio.

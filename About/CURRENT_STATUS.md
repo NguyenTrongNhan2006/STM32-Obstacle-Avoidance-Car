@@ -4,7 +4,7 @@
 
 ## Đã có trong code
 
-- 5 task FreeRTOS tĩnh: Safety 10 ms, Sensor 10 ms, Decision 20 ms, Log/Buzzer 100 ms.
+- 4 task FreeRTOS tĩnh: Safety 10 ms, Sensor 10 ms, Decision 20 ms, Hmi (log UART + buzzer) 100 ms. `configUSE_TIMERS 0`: không có timer task; `xEventGroup*BitsFromISR` và `xTimer*` bị cấm (`check_constraints.sh`).
 - HC-SR04 qua TIM2 PWM Input; MPU6050 qua I2C1 100 kHz; TIM3 PWM và driver TB6612; FSM tránh vật cản với quay dựa trên gyro Z.
 - Safety chốt STOP, lỗi cảm biến, nghiêng và lỗi heartbeat. Khi có inhibit, `tSafety` hạ STBY trực tiếp. Chỉ refresh IWDG nếu Sensor và Decision cùng check-in; lỗi heartbeat đòi hỏi nhấn rearm khi cả hai task đã khỏe lại.
 - MPU6050 hiệu chuẩn gyro từng mẫu mới theo `INT_STATUS.DATA_RDY_INT`; không publish `SAMPLE_OK` trước khi đủ 64 mẫu. Mất bus hoặc khởi tạo lại đều cần hiệu chuẩn lại. Nếu phát hiện chuyển động, hủy cửa sổ mẫu và đợi xe đứng yên. Vì vậy IMU có thể cần ít nhất khoảng 0,64 s để sẵn sàng sau boot/recovery.
@@ -16,7 +16,7 @@
   - Echo capture tách thành logic thuần (`echo_capture.c`): cạnh xuống không kèm cạnh lên bị loại, tràn counter = timeout. `ultrasonic_pulse_to_mm` có biên 20/4000 mm và saturate chống tràn uint32.
   - FSM nhận input tường minh (`avoidance_input_t`), không gọi safety/RTOS; hệ số 131 LSB/dps có một nguồn (`mpu6050_scale.h`). Timeout quay = lần thử thất bại (STOP, tiêu ngân sách retry); mất IMU khi đang quay → FAULT (không còn nhánh quay open-loop). Test `fsm`.
   - Lọc range bất đối xứng (`range_filter.c`): "gần" nhận ngay, "thoáng" cần `RANGE_FILTER_CONFIRM_SAMPLES` = 3 mẫu OK liên tiếp `[DO]`. Test `range_filter`.
-- Build trên máy (log `tools/flash.bat` của tác giả, GCC 14.2.1) và container Linux: Release FLASH 25304 B (38,61%), Debug FLASH 29744 B (45,39%), RAM tĩnh 9008 B (43,98%) — số linker, không phải RAM đo lúc chạy. `tools/check_constraints.sh` qua. Đã nạp thử qua OpenOCD, `Verified OK` (chỉ chứng minh nạp flash thành công).
+- Build trên máy (log `tools/flash.bat` của tác giả, GCC 14.2.1) và container Linux: Release FLASH 23840 B (36,38%), Debug FLASH 28232 B (43,08%), RAM tĩnh 7112 B (34,73%) sau khi gộp tHmi và tắt timer task (trước đó 9008 B) — số linker, không phải RAM đo lúc chạy. `tools/check_constraints.sh` qua. Đã nạp thử qua OpenOCD, `Verified OK` (chỉ chứng minh nạp flash thành công).
 
 ## Chưa được chứng minh
 
@@ -37,6 +37,6 @@
 | Bench HC-SR04 | Đo 20/50/100/200 cm, tỉ lệ timeout, thử che cảm biến; xác nhận chia áp PA0 | Log UART (`range_mm`, `range_st`) + ảnh/ghi chú bố trí |
 | Bench MPU6050 | Offset gyro, tilt, drift yaw nhiều lần boot | Log UART (`yaw_dps`, `imu_st`, `tilt_fault`) |
 | Safety trên board | Đo STOP→STBY thấp bằng logic analyzer; stack HWM từng task | Số đo kèm ngày, phần cứng, commit SHA |
-| Tính năng còn lại | Gộp tLog+tBuzzer → tHmi, `configUSE_TIMERS 0`; SIL plant + acceptance test | Test host + cập nhật `APP_TASK_COUNT`, static assert RAM, `docs/diagrams/` |
+| Tính năng còn lại | SIL plant + acceptance test | Test host + cập nhật `APP_TASK_COUNT`, static assert RAM, `docs/diagrams/` |
 
 Giữ motor tắt đến khi đo dòng, kiểm tra nguồn, cực tính và STBY pull-down ngoài. Chỉ ghi "đã đo" khi có số; số từ host sim ghi rõ là mô phỏng.

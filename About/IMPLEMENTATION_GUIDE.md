@@ -44,7 +44,7 @@ Project sources dùng `-Wall -Wextra -Wpedantic -Wshadow -Wdouble-promotion`. CM
 3. Breakpoint ở main và sau SystemClock_Config; kiểm tra SystemCoreClock = 72 MHz. Nếu assert, xem `g_assert_file/g_assert_line`; không tắt assert để né lỗi.
 4. Quan sát STBY luôn thấp. UART 115200 8N1 dự kiến in “Skeleton: motor disabled, algorithms TODO”.
 5. Xác nhận SysTick chạy trước scheduler (HAL timeout còn tiến), và sau scheduler cả HAL tick/kernel tick vẫn tăng với tần số dự kiến.
-6. Kiểm tra debugger thấy năm Task ứng dụng, Idle, timer service. tSafety/tSensor/tDecision/tLog/tBuzzer hiện chỉ chờ 100 ms; không mong xe tự chạy.
+6. Kiểm tra debugger thấy bốn Task ứng dụng và Idle (không có timer service). tSafety/tSensor/tDecision/tHmi hiện chỉ chờ 100 ms; không mong xe tự chạy.
 7. Ghi board revision, commit SHA, công cụ, nguồn cấp và kết quả vào biên bản. Chỉ sau khi đạt mới nối từng driver thật.
 
 Nếu HSE không khởi động, HAL timeout rồi assert là hành vi dự kiến. Không sửa vòng chờ thành vô hạn để che mất lỗi clock. Mọi peripheral IRQ ngoài SysTick đang trap; phải triển khai route và clear pending trước khi bật nguồn ngắt.

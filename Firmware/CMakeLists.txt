@@ -105,7 +105,6 @@ if(EXISTS ${FREERTOS_CONFIG})
     ${TP}/FreeRTOS-Kernel/queue.c
     ${TP}/FreeRTOS-Kernel/stream_buffer.c
     ${TP}/FreeRTOS-Kernel/tasks.c
-    ${TP}/FreeRTOS-Kernel/timers.c
     ${TP}/FreeRTOS-Kernel/portable/GCC/ARM_CM3/port.c
   )
   target_include_directories(freertos_kernel SYSTEM PUBLIC

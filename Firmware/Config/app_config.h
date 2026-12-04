@@ -1,24 +1,22 @@
 #ifndef APP_CONFIG_H
 #define APP_CONFIG_H
 /* [DO] Initial task layout, stacks and periods need measured high-water marks. */
-#define APP_TASK_COUNT 5U
+#define APP_TASK_COUNT 4U
 #define APP_TASK_STACK_WORDS 256U
 #define TASK_SAFETY_NAME "tSafety"
 #define TASK_SENSOR_NAME "tSensor"
 #define TASK_DECISION_NAME "tDecision"
-#define TASK_LOG_NAME "tLog"
-#define TASK_BUZZER_NAME "tBuzzer"
+/* tHmi = log UART + buzzer (gop tu tLog/tBuzzer). */
+#define TASK_HMI_NAME "tHmi"
 #define TASK_SAFETY_PRIORITY 4U
 #define TASK_SENSOR_PRIORITY 2U
 #define TASK_DECISION_PRIORITY 1U
-#define TASK_LOG_PRIORITY 0U
-#define TASK_BUZZER_PRIORITY 0U
+#define TASK_HMI_PRIORITY 0U
 /* Chu ky task hien dung. Gia tri can doi chieu voi do do tren board. */
 #define TASK_SAFETY_PERIOD_MS 10U
 #define TASK_SENSOR_PERIOD_MS 10U
 #define TASK_DECISION_PERIOD_MS 20U
-#define TASK_LOG_PERIOD_MS 100U
-#define TASK_BUZZER_PERIOD_MS 100U
+#define TASK_HMI_PERIOD_MS 100U
 /* [DO] Chu ky dieu khien dang dung; phai do response time tren board. */
 #define SENSOR_RANGE_PERIOD_MS 60U
 #define SENSOR_IMU_PERIOD_MS 10U

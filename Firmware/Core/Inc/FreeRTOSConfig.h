@@ -14,10 +14,11 @@
 #define configIDLE_SHOULD_YIELD 1
 #define configUSE_MUTEXES 1
 #define configUSE_COUNTING_SEMAPHORES 1
-#define configUSE_TIMERS 1
-#define configTIMER_TASK_PRIORITY 3
-#define configTIMER_QUEUE_LENGTH 5
-#define configTIMER_TASK_STACK_DEPTH configMINIMAL_STACK_SIZE
+/* Khong dung software timer: bo task timer (tiet kiem stack+TCB) va hang doi lenh.
+ * He qua: ban FromISR cua event group set/clear bits (chay qua timer daemon) KHONG
+ * dung duoc; ISR chi duoc dat co hoac notify task. tools/check_constraints.sh
+ * kiem tra dieu nay. */
+#define configUSE_TIMERS 0
 #define configCHECK_FOR_STACK_OVERFLOW 2
 #define configUSE_MALLOC_FAILED_HOOK 0
 #define configUSE_TICK_HOOK 0

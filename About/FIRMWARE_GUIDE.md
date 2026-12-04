@@ -30,7 +30,7 @@ Các hàng driver/App dưới đây tương ứng **cả file .h trong Inc và .
 | --- | --- | --- |
 | `Core/Inc/FreeRTOSConfig.h` | Static allocation, 1 kHz tick, 5 mức ưu tiên, mutex/counting semaphore/timer, stack hook, assert và alias vector | Nhân đo stack, latency và kiểm tra scheduler trên board |
 | `Core/Inc/main.h` | Clock prototype, biến chẩn đoán assert | Nhân chỉ mở rộng khi cần bring-up |
-| `Core/Src/main.c` | HAL/clock HSE×9, GPIO/UART init, idle/timer memory callbacks, 5 Task static | Nhân nối task entry với module; Nhân cung cấp phần task sensor/log/buzzer qua PR |
+| `Core/Src/main.c` | HAL/clock HSE×9, GPIO/UART init, idle memory callback, 4 Task static | Nhân nối task entry với module; Nhân cung cấp phần task sensor/log/buzzer qua PR |
 | `Core/Inc/stm32f1xx_it.h` | Prototype vector của STM32F103 medium-density | Nhân giữ đồng bộ với startup |
 | `Core/Src/stm32f1xx_it.c` | SysTick bridge; IRQ khác dừng ở assert | Chủ module cung cấp ISR tối thiểu, Nhân review trước khi enable NVIC |
 | `Config/board_config.h` | Pinout/timer/priority dự kiến | Nhân đối chiếu sensor/bus thực tế |
@@ -47,7 +47,7 @@ Các hàng driver/App dưới đây tương ứng **cả file .h trong Inc và .
 | `i2c.h/.c` | Địa chỉ 7-bit, register, buffer, timeout ms; stub | Nhân: I2C1, bounded transfer, bus recovery |
 | `exti.h/.c` | Chỉ line 8; priority 5..15; read event/IRQ capture stub | Nhân: clear pending, event FromISR; không debounce trong ISR |
 | `timebase.h/.c` | now_ms dùng HAL tick thật; init chỉ xác nhận config; capture_us stub | Nhân: TIM2 microsecond capture, rollover; Nhân tự rà soát hợp đồng Echo |
-| `uart_debug.h/.c` | USART1 115200 polling TX thật, timeout; uart_log, uart_log_u32 format riêng; RX stub | Nhân: một writer tLog, đo overhead, định dạng telemetry |
+| `uart_debug.h/.c` | USART1 115200 polling TX thật, timeout; uart_log, uart_log_u32 format riêng; RX stub | Nhân: một writer tHmi, đo overhead, định dạng telemetry |
 
 `timebase_init` trả OK cho timebase millisecond; không có nghĩa TIM2/capture đã sẵn sàng. `timebase_capture_us` hiện luôn NOT_READY. I2C read không ghi buffer khi NOT_READY. UART log chuỗi tối đa 127 ký tự; số u32 xuất thập phân kèm CRLF. Không gọi UART từ ISR hoặc nhiều Task cùng lúc.
 
@@ -88,10 +88,9 @@ Năm module ghi **Đã có** ở trên biên dịch sạch với `-Wall -Wextra 
 | tSafety | 4 | 256 | delay 100 ms | Nhân: bắt lỗi/STOP; mục tiêu 10 ms cần đo |
 | tSensor | 2 | 256 | delay 100 ms | Nhân: IMU ~10 ms, range ~60 ms bằng deadline riêng |
 | tDecision | 1 | 256 | delay 100 ms | Nhân: FSM ~20 ms, không ngủ hết thời gian TURN |
-| tLog | 0 | 256 | delay 100 ms | Nhân: telemetry có giới hạn, nhường CPU |
-| tBuzzer | 0 | 256 | delay 100 ms | Nhân: pattern theo deadline, nhường CPU |
+| tHmi | 0 | 256 | delay 100 ms | Nhân: buzzer_update trước, rồi telemetry có giới hạn; UART busy-wait có thể làm trễ bước còi (chưa đo) |
 
-Timer service P3 và Idle P0 dùng stack 128 words mỗi Task. Một word trên port này là 4 byte. Tổng stack cấp tĩnh là 6144 byte; còn TCB, queue, event group, globals và MSP. App không dùng timer service để chạy thuật toán nặng.
+Không còn timer service (`configUSE_TIMERS 0`); Idle P0 dùng stack 128 words. Một word trên port này là 4 byte. Tổng stack cấp tĩnh là 4608 byte (4 × 1024 + 512); còn TCB, queue, event group, globals và MSP. App không dùng timer service để chạy thuật toán nặng.
 
 Xem phép tính trong app_config, static assert trong main và [số đo ELF](BUILD_VERIFICATION.md). Khi có logic thật, stack 256 words chỉ là điểm bắt đầu: đo high-water mark dưới tải và kiểm tra MSP; compile thành công không chứng minh không tràn stack.
 

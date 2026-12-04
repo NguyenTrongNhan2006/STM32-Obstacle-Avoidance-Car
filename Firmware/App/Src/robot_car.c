@@ -84,7 +84,7 @@ status_t robot_car_update(uint32_t now_ms)
         (void)obstacle_avoidance_update(&avoidance, &input, &request);
     }
     (void)status_led_set(pattern_for(avoidance.state));
-    /* Chi ghi y dinh; tBuzzer moi la task cham vao chan coi. */
+    /* Chi ghi y dinh; tHmi moi la task cham vao chan coi. */
     (void)buzzer_set(sound_for(avoidance.state));
 
     /* Sole motor command boundary in the App: exactly one call per update, on
