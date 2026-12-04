@@ -22,3 +22,13 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_motor_shaper.c Drivers/Devices/Src/motor_tb6612.c \
   -o build/host-tests/motor_shaper
 ./build/host-tests/motor_shaper
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_echo_capture.c Drivers/MCAL/Src/echo_capture.c \
+  -o build/host-tests/echo_capture
+./build/host-tests/echo_capture
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_ultrasonic_convert.c Drivers/Devices/Src/ultrasonic_convert.c \
+  -o build/host-tests/ultrasonic_convert
+./build/host-tests/ultrasonic_convert
