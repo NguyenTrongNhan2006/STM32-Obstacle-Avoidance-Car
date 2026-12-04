@@ -17,3 +17,8 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_motor_stby_race.c Drivers/Devices/Src/motor_tb6612.c \
   -o build/host-tests/motor_stby_race
 ./build/host-tests/motor_stby_race
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_motor_shaper.c Drivers/Devices/Src/motor_tb6612.c \
+  -o build/host-tests/motor_shaper
+./build/host-tests/motor_shaper
