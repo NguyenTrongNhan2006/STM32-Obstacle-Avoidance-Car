@@ -3,6 +3,7 @@
 #include "button.h"
 #include "gpio.h"
 #include "sensor_manager.h"
+#include "task.h"
 #include "watchdog.h"
 
 /* Cua so giam sat task-alive. Phai thoa DONG THOI hai rang buoc:
@@ -166,6 +167,22 @@ status_t safety_update(uint32_t now_ms)
         gpio_emergency_stop();
     }
     return STATUS_OK;
+}
+
+bool safety_raise_stby_if_clear(void)
+{
+    bool raised = false;
+
+    /* Kiem tra lai predicate va ghi STBY trong CUNG mot critical section. tSafety
+     * chi co the chot STOP/keo STBY thap truoc hoac sau khoang nay, khong the o
+     * giua, nen STBY khong the bi nang len sau mot STOP da chot. */
+    taskENTER_CRITICAL();
+    if (safety_is_clear_to_run()) {
+        gpio_stby_raise();
+        raised = true;
+    }
+    taskEXIT_CRITICAL();
+    return raised;
 }
 
 bool safety_is_clear_to_run(void)

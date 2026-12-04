@@ -4,6 +4,11 @@ void gpio_emergency_stop(void)
     __HAL_RCC_GPIOB_CLK_ENABLE();
     HAL_GPIO_WritePin(MOTOR_STBY_PORT, MOTOR_STBY_PIN, GPIO_PIN_RESET);
 }
+void gpio_stby_raise(void)
+{
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    HAL_GPIO_WritePin(MOTOR_STBY_PORT, MOTOR_STBY_PIN, GPIO_PIN_SET);
+}
 status_t gpio_init(void)
 {
     GPIO_InitTypeDef cfg = {0};

@@ -37,6 +37,7 @@ typedef enum {
 } wheel_dir_t;
 
 static bool (*safety_check)(void);
+static bool (*raise_stby)(void);
 static bool initialized;
 static wheel_dir_t applied_left = WHEEL_COAST;
 static wheel_dir_t applied_right = WHEEL_COAST;
@@ -131,7 +132,7 @@ static void enter_safe_state(void)
 /* Dat chieu va duty cho ca hai banh roi MOI bat bridge. Nguoc lai se co mot
  * khoang ngan motor chay theo chieu cu.
  */
-static void drive(wheel_dir_t left, wheel_dir_t right, uint16_t duty_per_mille)
+static bool drive(wheel_dir_t left, wheel_dir_t right, uint16_t duty_per_mille)
 {
     set_wheel(left, pin_of(MOTOR_AIN1_PORT, MOTOR_AIN1_PIN),
               pin_of(MOTOR_AIN2_PORT, MOTOR_AIN2_PIN),
@@ -139,7 +140,10 @@ static void drive(wheel_dir_t left, wheel_dir_t right, uint16_t duty_per_mille)
     set_wheel(right, pin_of(MOTOR_BIN1_PORT, MOTOR_BIN1_PIN),
               pin_of(MOTOR_BIN2_PORT, MOTOR_BIN2_PIN),
               MOTOR_RIGHT_PWM_CHANNEL, duty_per_mille);
-    (void)gpio_write(pin_of(MOTOR_STBY_PORT, MOTOR_STBY_PIN), true);
+    /* STBY chi duoc nang qua ham cua safety owner: ham do kiem tra LAI predicate
+     * trong critical section ngay truoc khi ghi, nen khong con khe giua "da
+     * kiem tra" va "da ghi" de tSafety chot STOP roi bi ghi de. */
+    return raise_stby != NULL && raise_stby();
 }
 
 static void decode(motor_cmd_t command, wheel_dir_t *left, wheel_dir_t *right)
@@ -175,14 +179,16 @@ status_t motor_init(const motor_config_t *config)
 
     gpio_emergency_stop();
     safety_check = NULL;
+    raise_stby = NULL;
     initialized = false;
-    if (config == NULL || config->is_safe == NULL) { return STATUS_ERROR; }
+    if (config == NULL || config->is_safe == NULL || config->raise_stby == NULL) { return STATUS_ERROR; }
 
     /* pwm_init() dat ca hai CCR ve 0 truoc khi giao chan cho timer, nen bridge
      * khong bao gio thay mot duty rac trong luc khoi tao. STBY van dang thap. */
     if (pwm_init(&pwm_settings) != STATUS_OK) { return STATUS_NOT_READY; }
 
     safety_check = config->is_safe;
+    raise_stby = config->raise_stby;
     initialized = true;
     enter_safe_state();
     return STATUS_OK;
@@ -223,7 +229,10 @@ status_t motor_apply(motor_cmd_t command, uint8_t speed)
      * duoc. Dung so sanh deadline, giong cach FSM do thoi luong mot state. */
     if (brake_window_active) {
         if ((uint32_t)(now_ms - brake_started_ms) < MOTOR_DIRECTION_BRAKE_MS) {
-            drive(WHEEL_BRAKE, WHEEL_BRAKE, 0U);
+            if (!drive(WHEEL_BRAKE, WHEEL_BRAKE, 0U)) {
+                enter_safe_state();
+                return STATUS_NOT_READY;
+            }
             return STATUS_OK;
         }
         brake_window_active = false;
@@ -236,7 +245,10 @@ status_t motor_apply(motor_cmd_t command, uint8_t speed)
          * ky sau — lenh KHONG bi mat, no chi den muon MOTOR_DIRECTION_BRAKE_MS. */
         brake_window_active = true;
         brake_started_ms = now_ms;
-        drive(WHEEL_BRAKE, WHEEL_BRAKE, 0U);
+        if (!drive(WHEEL_BRAKE, WHEEL_BRAKE, 0U)) {
+            enter_safe_state();
+            return STATUS_NOT_READY;
+        }
         applied_left = WHEEL_BRAKE;
         applied_right = WHEEL_BRAKE;
         return STATUS_OK;
@@ -247,7 +259,10 @@ status_t motor_apply(motor_cmd_t command, uint8_t speed)
     {
         uint16_t target_duty = (uint16_t)((uint32_t)speed * 10U);
         uint16_t ramped_duty = apply_slew_rate(target_duty, now_ms);
-        drive(left, right, ramped_duty);
+        if (!drive(left, right, ramped_duty)) {
+            enter_safe_state();
+            return STATUS_NOT_READY;
+        }
     }
     applied_left = left;
     applied_right = right;

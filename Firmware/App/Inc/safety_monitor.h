@@ -28,6 +28,9 @@ extern EventGroupHandle_t egAlive;
 status_t safety_init(void);
 status_t safety_update(uint32_t now_ms);
 bool safety_is_clear_to_run(void);
+/* Duong DUY NHAT nang STBY. Trong critical section: neu van clear thi STBY=HIGH
+ * va tra true; nguoc lai de STBY thap va tra false. */
+bool safety_raise_stby_if_clear(void);
 /* Moi task duoc giam sat goi mot lan moi vong lap voi bit cua rieng no. */
 void safety_check_in(EventBits_t task_bit);
 #endif

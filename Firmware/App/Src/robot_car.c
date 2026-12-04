@@ -46,7 +46,8 @@ static buzzer_pattern_t sound_for(car_state_t state)
 
 status_t robot_car_init(void)
 {
-    const motor_config_t config = { .is_safe = safety_is_clear_to_run };
+    const motor_config_t config = { .is_safe = safety_is_clear_to_run,
+                                  .raise_stby = safety_raise_stby_if_clear };
     const buzzer_config_t sound = { .active_high = true };
     if (safety_init() != STATUS_OK || sensor_manager_init() != STATUS_OK ||
         obstacle_avoidance_init(&avoidance) != STATUS_OK) { return STATUS_ERROR; }

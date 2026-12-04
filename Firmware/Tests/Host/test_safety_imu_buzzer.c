@@ -15,6 +15,8 @@
 #include "uart_debug.h"
 
 static uint32_t now_ms;
+int test_critical_depth;
+int test_critical_entries;
 static uint32_t watchdog_refreshes;
 static uint32_t emergency_stops;
 static bool stby_high;
@@ -68,6 +70,7 @@ status_t watchdog_refresh(void)
 { ++watchdog_refreshes; return STATUS_OK; }
 void gpio_emergency_stop(void)
 { ++emergency_stops; stby_high = false; }
+void gpio_stby_raise(void) { stby_high = true; }
 status_t gpio_write(gpio_pin_t pin, bool high)
 {
     (void)pin;
@@ -152,6 +155,20 @@ static void test_safety(void)
     assert(safety_is_clear_to_run()); /* deliberate rearm after recovery */
 }
 
+static void test_stby_raise_requires_clear_safety(void)
+{
+    assert(safety_init() == STATUS_OK);
+    stby_high = false;
+    test_critical_entries = 0;
+    assert(safety_raise_stby_if_clear() && stby_high); /* clear -> raised */
+    assert(test_critical_entries == 1 && test_critical_depth == 0);
+
+    stby_high = false;
+    (void)xEventGroupSetBits(egSafety, SAFETY_BIT_STOP);
+    assert(!safety_raise_stby_if_clear() && !stby_high); /* STOP -> refused */
+    assert(test_critical_depth == 0);
+}
+
 static void test_imu(void)
 {
     const mpu6050_config_t config = { .address_7bit = 0x68U, .timeout_ms = 10U };
@@ -230,6 +247,7 @@ static void test_uart(void)
 int main(void)
 {
     test_safety();
+    test_stby_raise_requires_clear_safety();
     test_imu();
     test_buzzer();
     test_uart();
