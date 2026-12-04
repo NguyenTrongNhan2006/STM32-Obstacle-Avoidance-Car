@@ -12,7 +12,7 @@
 - CI build Release, kiểm tra constraints và chạy host tests. Chạy `bash Firmware/tools/test_host.sh` từ root trên Git Bash/Linux; script cần C compiler cho máy.
 - Đợt Safety-Aware (host SIL), tất cả có test host (ASan/UBSan, `-Werror`):
   - STBY chỉ nâng qua `safety_raise_stby_if_clear()` (critical section + kiểm tra lại predicate): sửa TOCTOU. Test `motor_stby_race`.
-  - `motor_tb6612`: `applied_*`/duty phản ánh đầu ra vật lý; guard đảo chiều 60 ms và slew tính từ trạng thái đó, kể cả sau STOP/brake. Test `motor_shaper`.
+  - `motor_shaper.c` (logic thuần, plan/commit) giữ guard đảo chiều 60 ms và slew tính từ đầu ra vật lý, kể cả sau STOP/brake/safe state; `motor_tb6612.c` chỉ dịch ra GPIO/PWM. Test `motor_shaper` (qua driver) và `motor_shaper_core` (trực tiếp).
   - Echo capture tách thành logic thuần (`echo_capture.c`): cạnh xuống không kèm cạnh lên bị loại, tràn counter = timeout. `ultrasonic_pulse_to_mm` có biên 20/4000 mm và saturate chống tràn uint32.
   - FSM nhận input tường minh (`avoidance_input_t`), không gọi safety/RTOS; hệ số 131 LSB/dps có một nguồn (`mpu6050_scale.h`). Timeout quay = lần thử thất bại (STOP, tiêu ngân sách retry); mất IMU khi đang quay → FAULT (không còn nhánh quay open-loop). Test `fsm`.
   - Lọc range bất đối xứng (`range_filter.c`): "gần" nhận ngay, "thoáng" cần `RANGE_FILTER_CONFIRM_SAMPLES` = 3 mẫu OK liên tiếp `[DO]`. Test `range_filter`.
@@ -37,6 +37,6 @@
 | Bench HC-SR04 | Đo 20/50/100/200 cm, tỉ lệ timeout, thử che cảm biến; xác nhận chia áp PA0 | Log UART (`range_mm`, `range_st`) + ảnh/ghi chú bố trí |
 | Bench MPU6050 | Offset gyro, tilt, drift yaw nhiều lần boot | Log UART (`yaw_dps`, `imu_st`, `tilt_fault`) |
 | Safety trên board | Đo STOP→STBY thấp bằng logic analyzer; stack HWM từng task | Số đo kèm ngày, phần cứng, commit SHA |
-| Tính năng còn lại | Gộp tLog+tBuzzer → tHmi, `configUSE_TIMERS 0`; tách `motor_shaper` thuần; SIL plant + acceptance test | Test host + cập nhật `APP_TASK_COUNT`, static assert RAM, `docs/diagrams/` |
+| Tính năng còn lại | Gộp tLog+tBuzzer → tHmi, `configUSE_TIMERS 0`; SIL plant + acceptance test | Test host + cập nhật `APP_TASK_COUNT`, static assert RAM, `docs/diagrams/` |
 
 Giữ motor tắt đến khi đo dòng, kiểm tra nguồn, cực tính và STBY pull-down ngoài. Chỉ ghi "đã đo" khi có số; số từ host sim ghi rõ là mô phỏng.
