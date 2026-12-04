@@ -79,7 +79,9 @@ status_t robot_car_update(uint32_t now_ms)
      * previous command.
      */
     if (sensor_manager_get_latest(&range, &imu) == STATUS_OK) {
-        (void)obstacle_avoidance_update(&avoidance, &range, &imu, now_ms, &request);
+        const avoidance_input_t input = { .range = &range, .imu = &imu,
+                                          .safety_clear = safe_now, .now_ms = now_ms };
+        (void)obstacle_avoidance_update(&avoidance, &input, &request);
     }
     (void)status_led_set(pattern_for(avoidance.state));
     /* Chi ghi y dinh; tBuzzer moi la task cham vao chan coi. */

@@ -70,7 +70,7 @@ Driver không đoán sensor đã hợp lệ. Return code nói giao dịch/API c�
 | --- | --- | --- |
 | `sensor_manager.h/.c` | Hai mailbox static dài 1, khởi tạo NOT_READY, get_latest dùng peek | Nhân: tSensor là producer duy nhất; overwrite bản copy với timestamp lúc lấy mẫu |
 | `safety_monitor.h/.c` | **Đã có**: fault latch, freshness theo `SENSOR_STALE_MS`, tilt scale-independent, rearm có chủ đích qua cạnh lên của nút; chỉ clear bit đã chứng minh là hết | Nhân: đo độ trễ STOP; Nhân tự rà soát ngưỡng tilt và hướng trục |
-| `obstacle_avoidance.h/.c` | **Đã có**: FSM 7 trạng thái, hysteresis `D_STOP_MM`/`D_CLEAR_MM`, deadline `T_TURN_MS`, retry budget, CHECK chỉ nhận mẫu lấy sau khi vào trạng thái; FAULT là terminal | Nhân: chốt ngưỡng bằng số đo; Nhân tự rà soát các case sensor lỗi |
+| `obstacle_avoidance.h/.c` | **Đã có**: FSM 7 trạng thái, hysteresis `D_STOP_MM`/`D_CLEAR_MM`, quay closed-loop theo yaw (`YAW_TURN_TARGET_MDEG`), timeout `T_TURN_TIMEOUT_MS` là lần thử thất bại, mất IMU khi quay → FAULT, retry budget, CHECK chỉ nhận mẫu lấy sau khi vào trạng thái; FAULT là terminal | Nhân: chốt ngưỡng bằng số đo; Nhân tự rà soát các case sensor lỗi |
 | `robot_car.h/.c` | **Đã có**: rearm theo cạnh, snapshot → FSM → đúng **một** lần `motor_apply` trên mọi nhánh, cập nhật LED | Nhân: nối vào tDecision và chứng minh thời gian shutdown trước khi có motor thật |
 
 Handles mailbox/event group công khai để học và debug, nhưng ownership vẫn bắt buộc: ngoài sensor_manager chỉ đọc mailbox; ngoài safety_monitor không clear/set bit trực tiếp. ISR nên notify Task an toàn để Task cập nhật state; không nhầm event-group FromISR được xử lý ngay như một GPIO kill.

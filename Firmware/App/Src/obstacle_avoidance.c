@@ -1,6 +1,6 @@
 #include "obstacle_avoidance.h"
 #include "app_config.h"
-#include "safety_monitor.h"
+#include "mpu6050_scale.h"
 
 static void enter_state(avoidance_context_t *context, car_state_t state, uint32_t now_ms)
 {
@@ -25,9 +25,12 @@ status_t obstacle_avoidance_init(avoidance_context_t *context)
     return STATUS_OK;
 }
 
-status_t obstacle_avoidance_update(avoidance_context_t *context, const sample_t *range,
-                                  const imu_sample_t *imu, uint32_t now_ms, motor_cmd_t *request)
+status_t obstacle_avoidance_update(avoidance_context_t *context,
+                                  const avoidance_input_t *input, motor_cmd_t *request)
 {
+    const sample_t *range;
+    const imu_sample_t *imu;
+    uint32_t now_ms;
     uint32_t in_state_ms;
     bool range_valid;
     bool blocked;
@@ -35,7 +38,12 @@ status_t obstacle_avoidance_update(avoidance_context_t *context, const sample_t 
 
     if (request == NULL) { return STATUS_ERROR; }
     *request = MOTOR_STOP;
-    if (context == NULL || range == NULL || imu == NULL) { return STATUS_ERROR; }
+    if (context == NULL || input == NULL || input->range == NULL || input->imu == NULL) {
+        return STATUS_ERROR;
+    }
+    range = input->range;
+    imu = input->imu;
+    now_ms = input->now_ms;
 
     /* FAULT is terminal here. Only a deliberate rearm, applied by robot_car
      * re-initialising this context after the safety owner clears the inhibit,
@@ -54,7 +62,7 @@ status_t obstacle_avoidance_update(avoidance_context_t *context, const sample_t 
         if (context->state != CAR_IDLE) { enter_state(context, CAR_FAULT, now_ms); }
         return STATUS_OK;
     }
-    if (!safety_is_clear_to_run()) {
+    if (!input->safety_clear) {
         if (context->state != CAR_IDLE) { enter_state(context, CAR_IDLE, now_ms); }
         return STATUS_OK;
     }
@@ -92,15 +100,22 @@ status_t obstacle_avoidance_update(avoidance_context_t *context, const sample_t 
         const uint32_t dt_ms = now_ms - context->last_yaw_update_ms;
         context->last_yaw_update_ms = now_ms;
 
-        if (imu->status == SAMPLE_OK) {
+        if (imu->status != SAMPLE_OK) {
+            /* Khong co nhanh quay open-loop: mat IMU luc dang quay la mat bang
+             * chung ve goc, va safety_monitor cung chot SENSOR_FAULT trong
+             * truong hop nay. Di thang toi FAULT, khong quay tiep nham mat. */
+            enter_state(context, CAR_FAULT, now_ms);
+            break;
+        }
+        {
             /* Loc dai chet (Deadband filter) triet tieu troi goc do nhieu tinh */
             int32_t raw_z = (int32_t)imu->gyro_raw[2];
             if (raw_z > -GYRO_Z_DEADBAND_LSB && raw_z < GYRO_Z_DEADBAND_LSB) {
                 raw_z = 0;
             }
 
-            /* Closed-loop yaw turn: gyro_raw[2] sensitivity = 131 LSB / (deg/s) */
-            const int32_t rate_mdeg_s = (raw_z * 1000) / 131;
+            /* Closed-loop yaw turn; he so scale co mot nguon duy nhat o driver. */
+            const int32_t rate_mdeg_s = mpu6050_gyro_raw_to_mdps(raw_z);
             const int32_t delta_mdeg = (rate_mdeg_s * (int32_t)dt_ms) / 1000;
 
             if (context->state == CAR_TURN_LEFT) {
@@ -115,19 +130,16 @@ status_t obstacle_avoidance_update(avoidance_context_t *context, const sample_t 
                 }
             }
 
-            /* Safety timeout in case of wheel slip or mechanical stall */
-            if (in_state_ms >= T_TURN_TIMEOUT_MS) {
-                turn_complete = true;
-            }
-        } else {
-            /* Fallback to open-loop duration if IMU sample is unavailable */
-            if (in_state_ms >= T_TURN_MS) {
-                turn_complete = true;
-            }
         }
 
         if (turn_complete) {
             enter_state(context, CAR_CHECK, now_ms);
+        } else if (in_state_ms >= T_TURN_TIMEOUT_MS) {
+            /* Het gio ma chua dat goc muc tieu (banh truot, ket co khi, gyro
+             * khong doi) la lan thu THAT BAI, khong phai quay xong. Ve STOP:
+             * STOP dung ngan sach retry, nen sau MAX_AVOIDANCE_ATTEMPTS lan
+             * that bai FSM vao FAULT thay vi di thang vi mot mau thoang. */
+            enter_state(context, CAR_STOP, now_ms);
         } else {
             *request = (context->state == CAR_TURN_LEFT) ? MOTOR_TURN_LEFT : MOTOR_TURN_RIGHT;
         }

@@ -32,3 +32,8 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_ultrasonic_convert.c Drivers/Devices/Src/ultrasonic_convert.c \
   -o build/host-tests/ultrasonic_convert
 ./build/host-tests/ultrasonic_convert
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_fsm.c App/Src/obstacle_avoidance.c \
+  -o build/host-tests/fsm
+./build/host-tests/fsm
