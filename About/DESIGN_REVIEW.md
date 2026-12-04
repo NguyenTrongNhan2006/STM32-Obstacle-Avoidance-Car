@@ -2,7 +2,7 @@
 
 ## Kết luận
 
-Ý tưởng **phù hợp cho nhóm hai người trong ba tháng**: API có kiểu dữ liệu, ownership rõ và build được giúp Nhân, Hưng làm riêng rồi tích hợp sớm. Chỉ giữ file rỗng sẽ không phát hiện được trùng enum, thiếu source trong CMake hay lỗi liên kết RTOS.
+Ý tưởng **phù hợp cho một người trong ba tháng**: API có kiểu dữ liệu, ownership rõ và build được giúp Nhân làm riêng rồi tích hợp sớm. Chỉ giữ file rỗng sẽ không phát hiện được trùng enum, thiếu source trong CMake hay lỗi liên kết RTOS.
 
 Đã áp dụng phần nền cần thiết; chưa viết thuật toán né vật cản, ước lượng góc, debounce, PWM, I2C hoặc driver đo khoảng cách. Hai người vẫn tự cấu hình và phát triển các phần này. Các Task hiện chỉ gọi delay 100 ms; đây không phải chu kỳ điều khiển cuối cùng.
 

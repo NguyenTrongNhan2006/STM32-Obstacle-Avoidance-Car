@@ -1,6 +1,6 @@
 # Trạng thái triển khai và việc tiếp theo — 25/09/2026
 
-**Nhân + Hưng · 20/09–20/12/2026.** Tài liệu này ghi trạng thái code hiện tại; [timeline](TEAM_TIMELINE.md) vẫn là kế hoạch theo tuần. Số liệu từ build và kiểm thử trên máy chưa thay cho đo trên board.
+**Nhân · làm một mình, không deadline cố định.** Tài liệu này ghi trạng thái code hiện tại; [timeline](TEAM_TIMELINE.md) vẫn là kế hoạch theo tuần. Số liệu từ build và kiểm thử trên máy chưa thay cho đo trên board.
 
 ## Đã có trong code
 
@@ -25,10 +25,10 @@
 
 ## Phân công gần nhất
 
-| Mốc | Nhân | Hưng | Cổng chung |
-| --- | --- | --- | --- |
-| Đến 26/09 | Review safety latch/cắt STBY, host test treo Decision; xác nhận mã motor TT, module cầu H và dòng phù hợp | Review hiệu chuẩn IMU 64 mẫu, data-ready; kiểm tra module MPU/HC-SR04 và sơ đồ 4 AA → 5 V logic | Xác nhận pin/hộp, ổn áp, chassis thực có và kịch bản thử trên giá đỡ; CI xanh |
-| 27/09–03/10 | Bring-up clock/SWD, đo GPIO/PWM và reset/STBY trên board; đo độ trễ STOP | Đo I2C, Echo, telemetry số có dấu và pattern buzzer; ghi log khi lỗi bus/cảm biến | Có số đo, không chỉ bản build; cập nhật pinout, BOM và ngưỡng `[DO]` |
-| 04–10/10 | Kiểm tra 5 task, stack và đường fault/rearm | Kiểm tra range/tilt/gyro khi motor gây nhiễu | Review chéo trước khi thử xe chạy |
+| Mốc | Việc | Cổng chung |
+| --- | --- | --- |
+| Đến 26/09 | Review safety latch/cắt STBY, host test treo Decision; xác nhận mã motor TT, module cầu H và dòng phù hợp; Review hiệu chuẩn IMU 64 mẫu, data-ready; kiểm tra module MPU/HC-SR04 và sơ đồ 4 AA → 5 V logic | Xác nhận pin/hộp, ổn áp, chassis thực có và kịch bản thử trên giá đỡ; CI xanh |
+| 27/09–03/10 | Bring-up clock/SWD, đo GPIO/PWM và reset/STBY trên board; đo độ trễ STOP; Đo I2C, Echo, telemetry số có dấu và pattern buzzer; ghi log khi lỗi bus/cảm biến | Có số đo, không chỉ bản build; cập nhật pinout, BOM và ngưỡng `[DO]` |
+| 04–10/10 | Kiểm tra 5 task, stack và đường fault/rearm; Kiểm tra range/tilt/gyro khi motor gây nhiễu | Review chéo trước khi thử xe chạy |
 
-Giữ mốc **MVP 07/11**, **feature freeze 05/12** và deadline **20/12**. Cầu H đã được chọn trên giấy, nhưng nếu board/module thực tế hoặc thông số motor chưa được xác nhận thì giữ motor ở trạng thái tắt; phần code đã có không xác nhận pinout đúng với linh kiện sẽ mua. Hai người ghi lại kết quả đo kèm ngày, phần cứng và commit SHA trước khi đánh dấu hoàn thành.
+Không có deadline cố định; mốc là cổng kiểm tra (có số đo), không phải ngày. Cầu H đã được chọn trên giấy, nhưng nếu board/module thực tế hoặc thông số motor chưa được xác nhận thì giữ motor ở trạng thái tắt; phần code đã có không xác nhận pinout đúng với linh kiện sẽ mua. Hai người ghi lại kết quả đo kèm ngày, phần cứng và commit SHA trước khi đánh dấu hoàn thành.

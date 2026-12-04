@@ -6,7 +6,7 @@
 [![Heap](https://img.shields.io/badge/Dynamic%20Heap-0%20Bytes%20(Deterministic)-orange.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
-Firmware thử nghiệm xe tránh vật cản trên **STM32F103C8T6 (ARM Cortex-M3 @ 72 MHz)**, do Nhân và Hưng phát triển trong ba tháng. Code và kiểm thử trên máy đã có; phần cứng, thời gian dừng và độ chính xác góc quay vẫn cần đo trên xe.
+Firmware thử nghiệm xe tránh vật cản trên **STM32F103C8T6 (ARM Cortex-M3 @ 72 MHz)**, do Nhân phát triển (một người, không có deadline cố định). Code và kiểm thử trên máy đã có; phần cứng, thời gian dừng và độ chính xác góc quay vẫn cần đo trên xe.
 
 Xem [trạng thái hiện tại và việc tiếp theo](About/CURRENT_STATUS.md) trước khi đấu nối hoặc nạp firmware.
 

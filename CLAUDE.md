@@ -1,6 +1,6 @@
 # Hướng dẫn làm việc trong repo
 
-Dự án STM32F103C8T6 + FreeRTOS của Nhân và Hưng, deadline 20/12/2026. Đọc [About/README.md](About/README.md), [FIRMWARE_GUIDE](About/FIRMWARE_GUIDE.md) và [timeline](About/TEAM_TIMELINE.md) trước khi phát triển.
+Dự án STM32F103C8T6 + FreeRTOS do Nhân làm một mình, không có deadline cố định. Đọc [About/README.md](About/README.md), [FIRMWARE_GUIDE](About/FIRMWARE_GUIDE.md) và [timeline](About/TEAM_TIMELINE.md) trước khi phát triển.
 
 Trạng thái hiện tại: đã có đường sensor, motor, FSM, safety và 5 Task build được; host tests kiểm tra một phần hành vi. Chưa xác nhận xe chạy hoặc thời gian đáp ứng trên board. Xem `About/CURRENT_STATUS.md` trước khi thay đổi code hoặc tài liệu.
 
@@ -13,8 +13,8 @@ Trạng thái hiện tại: đã có đường sensor, motor, FSM, safety và 5 
 - Core → App → Devices → MCAL → Config; không driver include App. Motor lấy safety predicate qua callback.
 - robot_car là caller bình thường duy nhất của motor_apply. Emergency path chỉ kéo STBY thấp; phải chứng minh thời gian shutdown trước khi có motor thật.
 - tSensor là producer duy nhất cho mailbox bản copy; consumer peek, không drain. Mẫu luôn có timestamp/status; IMU raw signed có kiểu riêng.
-- Mỗi timer/bus có một owner. Nhân giữ Core/config/CMake; Hưng giữ sensor/I2C/UART/buzzer. Shared API thay đổi qua review chung.
-- Không có IR trái/phải, Zephyr hoặc điều khiển từ xa trong scope ba tháng.
+- Mỗi timer/bus có một owner. Nhân là owner duy nhất của mọi module. Shared API thay đổi phải ghi rõ trong commit message vì không còn reviewer thứ hai.
+- Không có IR trái/phải, Zephyr hoặc điều khiển từ xa trong scope hiện tại.
 - [DO] là giả định cần đo; [CO DINH] là ràng buộc đã có nguồn. Không đổi giả định thành số đo trong tài liệu.
 - Giữ TODO cho việc chưa được đo hoặc chưa chốt; không báo OK giả cho phép đo/actuation. TB6612 hiện đã có code nhưng linh kiện chưa được tác giả chốt.
 
@@ -39,11 +39,11 @@ Mục tiêu: logic điều khiển chạy được trên PC (host SIL) và trên
 - Host test biên dịch với `-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined`; seed cố định; plant simulator nằm trong `Firmware/Tests/Host/`, không include HAL.
 - Thời gian thực thi, latency, stack, RAM trong tài liệu là ước lượng cho tới khi có số đo (logic analyzer, `uxTaskGetStackHighWaterMark`, `.map`/`.su`). Không ghi "đã đo" nếu chưa đo; số của host sim ghi rõ là mô phỏng.
 - Sau khi gộp tLog+tBuzzer thành tHmi và tắt timer task: sửa `APP_TASK_COUNT`, static assert RAM trong `main.c` (đếm đủ 2 event group), `CURRENT_STATUS.md` và `docs/diagrams/`.
-- Shared API (motor_config_t, safety_monitor.h) đổi qua review chung của Nhân và Hưng; `i2c.c`/range filter thuộc Hưng, Core/config/CMake thuộc Nhân.
+- Shared API (motor_config_t, safety_monitor.h) đổi phải nêu rõ trong commit message (không còn reviewer thứ hai). Nhân là owner duy nhất.
 - Không commit/push/tạo PR nếu chưa được yêu cầu. Nhánh làm việc: `claude/fervent-dijkstra-sas64d`.
 
 ### Việc cần làm
 
-M1 (03–07/12): sửa TOCTOU STBY · motor shaper thuần C (guard + slew theo đầu ra thật) · FSM input struct · turn timeout → lần thử thất bại · range filter · sửa comment `i2c.c` (HAL chờ BUSY 25 ms, bus 100 kHz) · sửa static assert RAM.
-M2 (07–12/12): `test_fsm`, `test_motor_shaper`, `test_range_filter` · `sil/plant` + `sil_runner` · 6 acceptance test · `test_host.sh` bật sanitizer và chạy mọi test.
-M3 (12–18/12): gộp tHmi, `configUSE_TIMERS 0` · build debug + release, `check_constraints.sh` với ELF · đo stack HWM và latency STOP→STBY trên board · cập nhật `CURRENT_STATUS.md` chỉ bằng số đo thật.
+M1: sửa TOCTOU STBY · motor shaper thuần C (guard + slew theo đầu ra thật) · FSM input struct · turn timeout → lần thử thất bại · range filter · sửa comment `i2c.c` (HAL chờ BUSY 25 ms, bus 100 kHz) · sửa static assert RAM.
+M2: `test_fsm`, `test_motor_shaper`, `test_range_filter` · `sil/plant` + `sil_runner` · 6 acceptance test · `test_host.sh` bật sanitizer và chạy mọi test.
+M3: gộp tHmi, `configUSE_TIMERS 0` · build debug + release, `check_constraints.sh` với ELF · đo stack HWM và latency STOP→STBY trên board · cập nhật `CURRENT_STATUS.md` chỉ bằng số đo thật.

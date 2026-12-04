@@ -1,10 +1,10 @@
 # Hồ sơ sơ đồ hệ thống
 
-[Về mục lục](README.md) · [Vai trò firmware](FIRMWARE_GUIDE.md) · [Phần cứng](PROJECT_PLAN.md) · [Timeline Nhân–Hưng](TEAM_TIMELINE.md)
+[Về mục lục](README.md) · [Vai trò firmware](FIRMWARE_GUIDE.md) · [Phần cứng](PROJECT_PLAN.md) · [Timeline của Nhân](TEAM_TIMELINE.md)
 
 > **Sơ đồ Mermaid dựng từ mã nguồn** nằm ở [`docs/diagrams/`](../docs/diagrams/): [phần cứng](../docs/diagrams/hardware_block_diagram.md) · [kiến trúc phần mềm](../docs/diagrams/software_architecture.md) · [FSM điều khiển](../docs/diagrams/fsm_control_flow.md) · [FreeRTOS concurrency](../docs/diagrams/freertos_concurrency.md). Chúng mô tả **thiết kế đang có trong repo** và cần cập nhật khi code đổi. File này giữ vai trò khác: hồ sơ sơ đồ vẽ tay, ảnh lắp ráp và **bằng chứng đo kiểm trên phần cứng thật** — thứ mà sơ đồ sinh từ mã nguồn không thay thế được.
 
-**Trạng thái: mẫu tài liệu — chưa có sơ đồ được chèn hoặc xác nhận.** Nhân và Hưng điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
+**Trạng thái: mẫu tài liệu — chưa có sơ đồ được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
 
 ## 1. Cách chèn hình và quản lý phiên bản
 
@@ -35,26 +35,26 @@ Mỗi sơ đồ dùng mẫu chú thích chung ở trên. Phân biệt **thiết 
 
 | ID | Sơ đồ | Người vẽ chính | Người review | Trạng thái |
 | --- | --- | --- | --- | --- |
-| SYS-01 | Block Diagram toàn hệ thống | Nhân | Hưng | TODO |
-| SCH-01 | Schematic tổng thể, nguồn, MCU, motor | Nhân | Hưng | TODO |
-| SCH-02 | Schematic cảm biến, mức logic, buzzer | Hưng | Nhân | TODO |
-| WIR-01 | Wiring Diagram và pinout thực tế | Nhân | Hưng | TODO |
-| SW-01 | Kiến trúc firmware và Task/IPC | Nhân | Hưng | TODO |
-| FSM-01 | Xe / obstacle_avoidance | Nhân | Hưng | TODO |
-| FSM-02 | Safety / STOP / rearm | Nhân | Hưng | TODO |
-| FSM-03 | HC-SR04 và sensor_manager | Hưng | Nhân | TODO |
-| FSM-04 | MPU6050 và chất lượng mẫu | Hưng | Nhân | TODO |
-| FSM-05 | Motor TB6612 | Nhân | Hưng | TODO |
-| FSM-06 | Button / debounce | Nhân | Hưng | TODO |
-| FSM-07 | Buzzer | Hưng | Nhân | TODO |
-| FSM-08 | Status LED | Nhân | Hưng | TODO |
-| FLW-01 | Boot và khởi tạo FreeRTOS | Nhân | Hưng | TODO |
+| SYS-01 | Block Diagram toàn hệ thống | Nhân | — | TODO |
+| SCH-01 | Schematic tổng thể, nguồn, MCU, motor | Nhân | — | TODO |
+| SCH-02 | Schematic cảm biến, mức logic, buzzer  | Nhân | — | TODO |
+| WIR-01 | Wiring Diagram và pinout thực tế | Nhân | — | TODO |
+| SW-01 | Kiến trúc firmware và Task/IPC | Nhân | — | TODO |
+| FSM-01 | Xe / obstacle_avoidance | Nhân | — | TODO |
+| FSM-02 | Safety / STOP / rearm | Nhân | — | TODO |
+| FSM-03 | HC-SR04 và sensor_manager  | Nhân | — | TODO |
+| FSM-04 | MPU6050 và chất lượng mẫu  | Nhân | — | TODO |
+| FSM-05 | Motor TB6612 | Nhân | — | TODO |
+| FSM-06 | Button / debounce | Nhân | — | TODO |
+| FSM-07 | Buzzer  | Nhân | — | TODO |
+| FSM-08 | Status LED | Nhân | — | TODO |
+| FLW-01 | Boot và khởi tạo FreeRTOS | Nhân | — | TODO |
 | FLW-02 | Flowchart của năm Task | Theo owner Task | Người còn lại | TODO |
-| SEQ-01 | Sequence đo sensor → quyết định → motor | Hưng | Nhân | TODO |
-| TIM-01 | Timing Diagram đo Echo và đáp ứng STOP | Nhân | Hưng | TODO |
-| TST-01 | Bố trí thử nghiệm và vị trí cảm biến | Hưng | Nhân | TODO |
+| SEQ-01 | Sequence đo sensor → quyết định → motor  | Nhân | — | TODO |
+| TIM-01 | Timing Diagram đo Echo và đáp ứng STOP | Nhân | — | TODO |
+| TST-01 | Bố trí thử nghiệm và vị trí cảm biến  | Nhân | — | TODO |
 
-Các sơ đồ phục vụ kế hoạch hiện có, không thêm tính năng hay kéo dài deadline 20/12/2026. Tuần 1–2 ưu tiên SYS/SCH/WIR; tuần 3–7 hoàn thiện SW/FSM/FLW/SEQ; khi đo kiểm bổ sung TIM/TST. Sơ đồ cập nhật theo tiến độ module, không cần hoàn thành toàn bộ trước khi bắt đầu bring-up.
+Các sơ đồ phục vụ kế hoạch hiện có, không thêm tính năng. Tuần 1–2 ưu tiên SYS/SCH/WIR; tuần 3–7 hoàn thiện SW/FSM/FLW/SEQ; khi đo kiểm bổ sung TIM/TST. Sơ đồ cập nhật theo tiến độ module, không cần hoàn thành toàn bộ trước khi bắt đầu bring-up.
 
 ## 3. Block Diagram — toàn hệ thống
 
@@ -175,7 +175,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 ![FSM-03 — HC-SR04 / sensor_manager](../Images/FSM/fsm-ultrasonic.png)
 ```
 
-**Owner:** Hưng. **Module liên quan:** `ultrasonic_hcsr04, sensor_manager, timebase`.
+**Owner:** Nhân. **Module liên quan:** `ultrasonic_hcsr04, sensor_manager, timebase`.
 
 **Cần thể hiện:** Thiết kế các pha chờ lượt đo, trigger, chờ cạnh Echo, hoàn tất và timeout; nêu cách tránh yêu cầu đo chồng nhau. Nhánh lỗi vẫn phải publish chất lượng mẫu phù hợp.
 
@@ -191,7 +191,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 ![FSM-04 — MPU6050](../Images/FSM/fsm-mpu6050.png)
 ```
 
-**Owner:** Hưng. **Module liên quan:** `mpu6050, sensor_manager`.
+**Owner:** Nhân. **Module liên quan:** `mpu6050, sensor_manager`.
 
 **Cần thể hiện:** Thiết kế khởi tạo/identity, hiệu chuẩn khi đứng yên, lấy mẫu, lỗi giao dịch và thử phục hồi có giới hạn. Chất lượng mẫu và trạng thái driver cần được phân biệt.
 
@@ -239,7 +239,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 ![FSM-07 — Buzzer](../Images/FSM/fsm-buzzer.png)
 ```
 
-**Owner:** Hưng. **Module liên quan:** `buzzer / tBuzzer`.
+**Owner:** Nhân. **Module liên quan:** `buzzer / tBuzzer`.
 
 **Cần thể hiện:** Thiết kế pattern SILENT/START/OBSTACLE/FAULT và các pha bật/tắt theo deadline. Nếu chỉ cần bộ phát pattern đơn giản, ghi rõ thay vì dựng FSM phức tạp.
 
@@ -292,10 +292,10 @@ Chèn từng hình riêng để dễ đọc:
 | Task / owner | Nội dung cần vẽ | Giải thích cần điền |
 | --- | --- | --- |
 | tSafety / Nhân | Input STOP + chất lượng mẫu → kiểm tra/latch fault → inhibit/rearm theo thiết kế → chờ lượt kế | TODO — ưu tiên lỗi, deadline đáp ứng và cơ chế shutdown |
-| tSensor / Hưng | Kiểm tra deadline riêng từng sensor → transaction/capture → status/timestamp → overwrite mailbox → chờ | TODO — tần suất khác nhau, timeout và tránh một sensor chặn sensor còn lại |
+| tSensor / Nhân | Kiểm tra deadline riêng từng sensor → transaction/capture → status/timestamp → overwrite mailbox → chờ | TODO — tần suất khác nhau, timeout và tránh một sensor chặn sensor còn lại |
 | tDecision / Nhân | Peek mẫu → kiểm tra điều kiện → FSM → motor_apply → chờ lượt kế | TODO — deadline state; kiểm tra safety tại output boundary |
-| tLog / Hưng | Lấy snapshot → tạo bản ghi giới hạn → UART timeout → chờ | TODO — một writer, giới hạn dữ liệu và cách xử lý log không gửi được |
-| tBuzzer / Hưng | Đọc sự kiện/pattern → xét deadline pha → cập nhật output → chờ | TODO — ưu tiên pattern và bảo đảm nhường CPU |
+| tLog / Nhân | Lấy snapshot → tạo bản ghi giới hạn → UART timeout → chờ | TODO — một writer, giới hạn dữ liệu và cách xử lý log không gửi được |
+| tBuzzer / Nhân | Đọc sự kiện/pattern → xét deadline pha → cập nhật output → chờ | TODO — ưu tiên pattern và bảo đảm nhường CPU |
 
 Các hàng mô tả **luồng mục tiêu cần tự triển khai**; source Task hiện tại chỉ delay. Nhánh “chờ lượt kế” không đồng nghĩa chặn cả thời gian TURN hoặc beep dài.
 

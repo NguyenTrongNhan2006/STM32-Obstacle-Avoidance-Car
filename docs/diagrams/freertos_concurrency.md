@@ -72,10 +72,10 @@ flowchart TB
 | --- | --- | --- | --- | --- | --- | --- |
 | `tSafety` | **4** | 100 ms | **10 ms** `[DO]` | 256 w / 1024 B | Nhân | Chốt STOP/fault, kiểm tra freshness và tilt |
 | *(kernel)* `Tmr Svc` | 3 | sự kiện | — | 128 w / 512 B | — | Software timer |
-| `tSensor` | 2 | 100 ms | range 60 ms, IMU 10 ms `[DO]` | 256 w / 1024 B | Hưng | Lấy mẫu, ghi 2 mailbox bản copy |
+| `tSensor` | 2 | 100 ms | range 60 ms, IMU 10 ms `[DO]` | 256 w / 1024 B | Nhân | Lấy mẫu, ghi 2 mailbox bản copy |
 | `tDecision` | 1 | 100 ms | **20 ms** `[DO]` | 256 w / 1024 B | Nhân | FSM + `robot_car_update()` |
-| `tLog` | 0 | 100 ms | — | 256 w / 1024 B | Hưng | Telemetry có giới hạn, **writer UART duy nhất** |
-| `tBuzzer` | 0 | 100 ms | — | 256 w / 1024 B | Hưng | Mẫu còi theo deadline, phải block/yield ở prio 0 |
+| `tLog` | 0 | 100 ms | — | 256 w / 1024 B | Nhân | Telemetry có giới hạn, **writer UART duy nhất** |
+| `tBuzzer` | 0 | 100 ms | — | 256 w / 1024 B | Nhân | Mẫu còi theo deadline, phải block/yield ở prio 0 |
 | *(kernel)* `IDLE` | 0 | — | — | 128 w / 512 B | — | — |
 
 > Chu kỳ 100 ms hiện tại **chỉ là sleep của skeleton**, không phải deadline an toàn
