@@ -14,7 +14,7 @@ Xe tốc độ thấp tự chạy trong khu thử có kiểm soát, phát hiện
 | Khoảng cách trước | Tạm HC-SR04 từ mô tả “HR-04” | Nhân: ảnh nhãn, điện áp và khoảng đo hợp lệ |
 | IMU | MPU6050 gắn cứng trên xe | Nhân: mã module, nguồn/pull-up I2C, hướng trục và AD0 |
 | Cầu H | **Chọn TB6612FNG hai kênh cho bản đầu**; chưa xác nhận module đã mua hoặc phù hợp motor thực tế | Nhân: xác nhận module, điện áp và dòng motor; Nhân: review sơ đồ đấu nối và thử STOP |
-| Motor, bánh, chassis | **Chọn trên giấy: 2 motor TT giảm tốc 1:48 kèm bánh 65 mm, không encoder; khung mica 2WD tương thích gá TT, kèm bánh tự do và ốc lắp** | Nhân xác nhận mã motor, khung thực nhận và đo điện áp/dòng; Hưng kiểm tra tải xe, bánh và kết quả thử |
+| Motor, bánh, chassis | **Chọn trên giấy: 2 motor TT giảm tốc 1:48 kèm bánh 65 mm, không encoder; khung mica 2WD tương thích gá TT, kèm bánh tự do và ốc lắp** | Nhân xác nhận mã motor, khung thực nhận và đo điện áp/dòng; Nhân kiểm tra tải xe, bánh và kết quả thử |
 | Buzzer | Chọn buzzer active loại nhỏ, kích qua transistor phù hợp dòng/điện áp thực tế | Nhân xác nhận mã, dòng/điện áp và mạch kích trước khi lắp |
 | Nguồn | **Chọn cho bản thử đầu: 4 pin AA kiềm 1,5 V Philips LR6P4B/97 mắc nối tiếp** trong hộp 4 AA có công tắc; module ổn áp 5 V chưa xác nhận mua | Nhân đo điện áp/dòng pin khi motor chạy; Nhân kiểm tra đường 5 V logic, nối GND chung và sụt áp |
 | Nút, LED, debug | START/STOP, LED board, USB-UART 3.3 V, ST-Link | Nhân bring-up; Nhân kiểm thử |
