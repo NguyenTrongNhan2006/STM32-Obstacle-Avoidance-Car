@@ -14,12 +14,12 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
 ./build/host-tests/safety_imu_buzzer
 
 "${CC:-cc}" "${CFLAGS[@]}" \
-  Tests/Host/test_motor_stby_race.c Drivers/Devices/Src/motor_tb6612.c \
+  Tests/Host/test_motor_stby_race.c Drivers/Devices/Src/motor_tb6612.c Drivers/Devices/Src/motor_shaper.c \
   -o build/host-tests/motor_stby_race
 ./build/host-tests/motor_stby_race
 
 "${CC:-cc}" "${CFLAGS[@]}" \
-  Tests/Host/test_motor_shaper.c Drivers/Devices/Src/motor_tb6612.c \
+  Tests/Host/test_motor_shaper.c Drivers/Devices/Src/motor_tb6612.c Drivers/Devices/Src/motor_shaper.c \
   -o build/host-tests/motor_shaper
 ./build/host-tests/motor_shaper
 
@@ -42,3 +42,8 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_range_filter.c App/Src/range_filter.c \
   -o build/host-tests/range_filter
 ./build/host-tests/range_filter
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_motor_shaper_core.c Drivers/Devices/Src/motor_shaper.c \
+  -o build/host-tests/motor_shaper_core
+./build/host-tests/motor_shaper_core

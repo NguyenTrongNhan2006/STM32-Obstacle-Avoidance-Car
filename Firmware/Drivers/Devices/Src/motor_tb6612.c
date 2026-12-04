@@ -1,4 +1,5 @@
 #include "motor_tb6612.h"
+#include "motor_shaper.h"
 #include "app_config.h"
 #include "board_config.h"
 #include "gpio.h"
@@ -29,95 +30,17 @@
  * khong them co dao chieu trong file nay.
  * ============================================================================ */
 
-typedef enum {
-    WHEEL_COAST = 0,   /* IN1=L IN2=L, high-Z */
-    WHEEL_BRAKE,       /* IN1=H IN2=H, ham dien tu */
-    WHEEL_FORWARD,     /* IN1=H IN2=L */
-    WHEEL_REVERSE      /* IN1=L IN2=H */
-} wheel_dir_t;
-
 static bool (*safety_check)(void);
 static bool (*raise_stby)(void);
 static bool initialized;
-static wheel_dir_t applied_left = WHEEL_COAST;
-static wheel_dir_t applied_right = WHEEL_COAST;
-/* Lan cuoi moi banh THUC SU duoc cap duty > 0 theo mot chieu. Guard dao chieu
- * tinh tu day (khong tu "lenh truoc"), nen STOP/brake/safe-state chen giua
- * khong lam guard bien mat: banh van dang quay theo chieu cu cho toi khi het
- * MOTOR_DIRECTION_BRAKE_MS. */
-static wheel_dir_t last_dir_left = WHEEL_COAST;
-static wheel_dir_t last_dir_right = WHEEL_COAST;
-static uint32_t last_drive_ms_left;
-static uint32_t last_drive_ms_right;
-static uint16_t current_duty_per_mille = 0U;
-static uint32_t last_ramp_ms = 0U;
+/* Guard dao chieu va slew nam trong motor_shaper (logic thuan, co test host);
+ * file nay chi dich ket qua ra GPIO/PWM. */
+static motor_shaper_t shaper;
 
 static gpio_pin_t pin_of(GPIO_TypeDef *port, uint16_t pin)
 {
     const gpio_pin_t handle = { .port = port, .pin = pin };
     return handle;
-}
-
-/* Bo loc doc PWM (Slew-rate Limiter): gioi han toc do bien thien d(duty)/dt
- * de khoi dong mem, triet tieu xung dong gay sut ap pin (Brown-out) va chong truot banh.
- */
-static uint16_t apply_slew_rate(uint16_t target_duty, uint32_t now_ms)
-{
-    uint32_t dt_ms;
-    uint32_t max_delta;
-
-    if (last_ramp_ms == 0U) {
-        last_ramp_ms = now_ms;
-    }
-    dt_ms = now_ms - last_ramp_ms;
-    last_ramp_ms = now_ms;
-    if (dt_ms > 100U) { dt_ms = 100U; }
-
-    /* MOTOR_RAMP_RATE_PER_MS (3 phan nghin / ms) */
-    max_delta = dt_ms * MOTOR_RAMP_RATE_PER_MS;
-    if (max_delta < 10U) { max_delta = 10U; }
-
-    if (target_duty > current_duty_per_mille) {
-        if ((uint32_t)(target_duty - current_duty_per_mille) > max_delta) {
-            current_duty_per_mille += (uint16_t)max_delta;
-        } else {
-            current_duty_per_mille = target_duty;
-        }
-    } else {
-        /* Giam toc nhanh hon de dam bao cu ly phanh an toan */
-        uint32_t max_decel = max_delta * 2U;
-        if ((uint32_t)(current_duty_per_mille - target_duty) > max_decel) {
-            current_duty_per_mille -= (uint16_t)max_decel;
-        } else {
-            current_duty_per_mille = target_duty;
-        }
-    }
-    return current_duty_per_mille;
-}
-
-/* Dau ra vat ly = 0 (brake/coast/safe): bo loc doc phai bat dau lai tu 0, khong
- * tu mot duty cu ma banh khong con duoc cap. */
-static void reset_physical_duty(void)
-{
-    current_duty_per_mille = 0U;
-    last_ramp_ms = 0U;
-}
-
-static void note_driven(wheel_dir_t dir, uint16_t duty, uint32_t now_ms,
-                        wheel_dir_t *last_dir, uint32_t *last_ms)
-{
-    if (duty > 0U && (dir == WHEEL_FORWARD || dir == WHEEL_REVERSE)) {
-        *last_dir = dir;
-        *last_ms = now_ms;
-    }
-}
-
-static bool reverse_blocked(wheel_dir_t last_dir, uint32_t last_ms,
-                            wheel_dir_t want, uint32_t now_ms)
-{
-    const bool opposite = (last_dir == WHEEL_FORWARD && want == WHEEL_REVERSE) ||
-                          (last_dir == WHEEL_REVERSE && want == WHEEL_FORWARD);
-    return opposite && (uint32_t)(now_ms - last_ms) < MOTOR_DIRECTION_BRAKE_MS;
 }
 
 static void set_wheel(wheel_dir_t direction, gpio_pin_t in1, gpio_pin_t in2,
@@ -150,23 +73,13 @@ static void enter_safe_state(void)
     const uint32_t now_ms = timebase_now_ms();
 
     gpio_emergency_stop();
-    /* Banh dang duoc cap duty luc cat van con quay theo chieu cu: ghi nhan de
-     * guard dao chieu tiep tuc co hieu luc sau safe state. Goi lap lai khi da o
-     * safe state (applied = COAST) khong keo dai guard. */
-    if (applied_left == WHEEL_FORWARD || applied_left == WHEEL_REVERSE) {
-        last_dir_left = applied_left; last_drive_ms_left = now_ms;
-    }
-    if (applied_right == WHEEL_FORWARD || applied_right == WHEEL_REVERSE) {
-        last_dir_right = applied_right; last_drive_ms_right = now_ms;
-    }
+    /* Banh dang quay luc cat van tinh la dang quay: shaper giu guard dao chieu. */
+    motor_shaper_safe_state(&shaper, now_ms);
     (void)pwm_stop();
     (void)gpio_write(pin_of(MOTOR_AIN1_PORT, MOTOR_AIN1_PIN), false);
     (void)gpio_write(pin_of(MOTOR_AIN2_PORT, MOTOR_AIN2_PIN), false);
     (void)gpio_write(pin_of(MOTOR_BIN1_PORT, MOTOR_BIN1_PIN), false);
     (void)gpio_write(pin_of(MOTOR_BIN2_PORT, MOTOR_BIN2_PIN), false);
-    applied_left = WHEEL_COAST;
-    applied_right = WHEEL_COAST;
-    reset_physical_duty();
 }
 
 /* Dat chieu va duty cho ca hai banh roi MOI bat bridge. Nguoc lai se co mot
@@ -186,27 +99,6 @@ static bool drive(wheel_dir_t left, wheel_dir_t right, uint16_t duty_per_mille)
     return raise_stby != NULL && raise_stby();
 }
 
-static void decode(motor_cmd_t command, wheel_dir_t *left, wheel_dir_t *right)
-{
-    switch (command) {
-    case MOTOR_FORWARD:    *left = WHEEL_FORWARD; *right = WHEEL_FORWARD; break;
-    case MOTOR_BACKWARD:   *left = WHEEL_REVERSE; *right = WHEEL_REVERSE; break;
-    case MOTOR_TURN_LEFT:  *left = WHEEL_REVERSE; *right = WHEEL_FORWARD; break;
-    case MOTOR_TURN_RIGHT: *left = WHEEL_FORWARD; *right = WHEEL_REVERSE; break;
-    case MOTOR_COAST:      *left = WHEEL_COAST;   *right = WHEEL_COAST;   break;
-    case MOTOR_STOP:
-    case MOTOR_BRAKE:
-    default:
-        /* STOP va BRAKE cho ra cung mot to hop chan. Giu ca hai ten vi chung
-         * khac nhau ve Y DINH: STOP la "khong di nua", BRAKE la "ham lai".
-         * Chon short brake chu khong phai coast cho STOP de xe khong troi tiep
-         * sau khi FSM da quyet dinh dung. */
-        *left = WHEEL_BRAKE;
-        *right = WHEEL_BRAKE;
-        break;
-    }
-}
-
 status_t motor_init(const motor_config_t *config)
 {
     const pwm_config_t pwm_settings = { .frequency_hz = MOTOR_PWM_HZ };
@@ -215,6 +107,7 @@ status_t motor_init(const motor_config_t *config)
     safety_check = NULL;
     raise_stby = NULL;
     initialized = false;
+    motor_shaper_init(&shaper);
     if (config == NULL || config->is_safe == NULL || config->raise_stby == NULL) { return STATUS_ERROR; }
 
     /* pwm_init() dat ca hai CCR ve 0 truoc khi giao chan cho timer, nen bridge
@@ -236,8 +129,7 @@ status_t motor_init(const motor_config_t *config)
  */
 status_t motor_apply(motor_cmd_t command, uint8_t speed)
 {
-    wheel_dir_t left;
-    wheel_dir_t right;
+    shaper_plan_t plan;
     uint32_t now_ms;
 
     if ((unsigned)command > MOTOR_TURN_RIGHT || speed > 100U) {
@@ -255,48 +147,12 @@ status_t motor_apply(motor_cmd_t command, uint8_t speed)
         return STATUS_NOT_READY;
     }
 
-    decode(command, &left, &right);
     now_ms = timebase_now_ms();
-
-    /* Guard dao chieu: neu mot banh doi sang chieu nguoc voi chieu no duoc cap
-     * gan nhat trong MOTOR_DIRECTION_BRAKE_MS, giu short brake CA HAI banh (duty
-     * vat ly = 0). Khong dung vTaskDelay: ham phai tra ve ngay. Lenh khong bi
-     * mat, chi den muon; nguoc chieu sau STOP/safe-state van bi chan. */
-    if (reverse_blocked(last_dir_left, last_drive_ms_left, left, now_ms) ||
-        reverse_blocked(last_dir_right, last_drive_ms_right, right, now_ms)) {
-        if (!drive(WHEEL_BRAKE, WHEEL_BRAKE, 0U)) {
-            enter_safe_state();
-            return STATUS_NOT_READY;
-        }
-        reset_physical_duty();
-        applied_left = WHEEL_BRAKE;
-        applied_right = WHEEL_BRAKE;
-        return STATUS_OK;
+    plan = motor_shaper_plan(&shaper, command, speed, now_ms);
+    if (!drive(plan.left, plan.right, plan.duty_per_mille)) {
+        enter_safe_state();
+        return STATUS_NOT_READY;
     }
-
-    /* speed la phan tram 0..100, pwm_write nhan phan nghin 0..1000. */
-    {
-        const bool left_moves = (left == WHEEL_FORWARD || left == WHEEL_REVERSE);
-        const bool right_moves = (right == WHEEL_FORWARD || right == WHEEL_REVERSE);
-        uint16_t target_duty = (uint16_t)((uint32_t)speed * 10U);
-        uint16_t duty;
-
-        if (!left_moves && !right_moves) {
-            /* BRAKE/COAST/STOP: dau ra vat ly la 0 ngay, khong ramp xuong. */
-            duty = 0U;
-            reset_physical_duty();
-        } else {
-            duty = apply_slew_rate(target_duty, now_ms);
-        }
-        if (!drive(left, right, duty)) {
-            enter_safe_state();
-            return STATUS_NOT_READY;
-        }
-        note_driven(left, duty, now_ms, &last_dir_left, &last_drive_ms_left);
-        note_driven(right, duty, now_ms, &last_dir_right, &last_drive_ms_right);
-        /* applied_* phan anh dau ra vat ly: duty 0 voi IN1/IN2 la short brake. */
-        applied_left = (left_moves && duty == 0U) ? WHEEL_BRAKE : left;
-        applied_right = (right_moves && duty == 0U) ? WHEEL_BRAKE : right;
-    }
+    motor_shaper_commit(&shaper, &plan, now_ms);
     return STATUS_OK;
 }

@@ -136,6 +136,7 @@ add_executable(${TARGET_ELF}
   Drivers/MCAL/Src/uart_debug.c
   Drivers/MCAL/Src/watchdog.c
   Drivers/Devices/Src/motor_tb6612.c
+  Drivers/Devices/Src/motor_shaper.c
   Drivers/Devices/Src/ultrasonic_hcsr04.c
   Drivers/Devices/Src/ultrasonic_convert.c
   Drivers/Devices/Src/mpu6050.c
