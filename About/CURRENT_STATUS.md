@@ -1,6 +1,6 @@
-# Trạng thái triển khai và việc tiếp theo — 25/09/2026
+# Trạng thái triển khai và việc tiếp theo — 04/12/2026
 
-**Nhân · làm một mình, không deadline cố định.** Tài liệu này ghi trạng thái code hiện tại; [timeline](TEAM_TIMELINE.md) vẫn là kế hoạch theo tuần. Số liệu từ build và kiểm thử trên máy chưa thay cho đo trên board.
+**Nhân · làm một mình, không deadline cố định.** Tài liệu này ghi trạng thái code hiện tại; [timeline](TEAM_TIMELINE.md) là danh sách cổng kiểm tra, không phải lịch. Số liệu từ build và kiểm thử trên máy chưa thay cho đo trên board.
 
 ## Đã có trong code
 
@@ -10,6 +10,13 @@
 - MPU6050 hiệu chuẩn gyro từng mẫu mới theo `INT_STATUS.DATA_RDY_INT`; không publish `SAMPLE_OK` trước khi đủ 64 mẫu. Mất bus hoặc khởi tạo lại đều cần hiệu chuẩn lại. Nếu phát hiện chuyển động, hủy cửa sổ mẫu và đợi xe đứng yên. Vì vậy IMU có thể cần ít nhất khoảng 0,64 s để sẵn sàng sau boot/recovery.
 - Buzzer giữ sự kiện vật cản ngắn đến khi task bắt đầu phát trọn mẫu; Fault/Silent có thể ngắt mẫu. UART in yaw có dấu.
 - CI build Release, kiểm tra constraints và chạy host tests. Chạy `bash Firmware/tools/test_host.sh` từ root trên Git Bash/Linux; script cần C compiler cho máy.
+- Đợt Safety-Aware (host SIL), tất cả có test host (ASan/UBSan, `-Werror`):
+  - STBY chỉ nâng qua `safety_raise_stby_if_clear()` (critical section + kiểm tra lại predicate): sửa TOCTOU. Test `motor_stby_race`.
+  - `motor_tb6612`: `applied_*`/duty phản ánh đầu ra vật lý; guard đảo chiều 60 ms và slew tính từ trạng thái đó, kể cả sau STOP/brake. Test `motor_shaper`.
+  - Echo capture tách thành logic thuần (`echo_capture.c`): cạnh xuống không kèm cạnh lên bị loại, tràn counter = timeout. `ultrasonic_pulse_to_mm` có biên 20/4000 mm và saturate chống tràn uint32.
+  - FSM nhận input tường minh (`avoidance_input_t`), không gọi safety/RTOS; hệ số 131 LSB/dps có một nguồn (`mpu6050_scale.h`). Timeout quay = lần thử thất bại (STOP, tiêu ngân sách retry); mất IMU khi đang quay → FAULT (không còn nhánh quay open-loop). Test `fsm`.
+  - Lọc range bất đối xứng (`range_filter.c`): "gần" nhận ngay, "thoáng" cần `RANGE_FILTER_CONFIRM_SAMPLES` = 3 mẫu OK liên tiếp `[DO]`. Test `range_filter`.
+- Build trên máy (log `tools/flash.bat` của tác giả, GCC 14.2.1) và container Linux: Release FLASH 25304 B (38,61%), Debug FLASH 29744 B (45,39%), RAM tĩnh 9008 B (43,98%) — số linker, không phải RAM đo lúc chạy. `tools/check_constraints.sh` qua. Đã nạp thử qua OpenOCD, `Verified OK` (chỉ chứng minh nạp flash thành công).
 
 ## Chưa được chứng minh
 
@@ -17,18 +24,19 @@
 | --- | --- |
 | Cầu H, motor, nguồn | Đã chọn trên giấy **2 motor TT 1:48 kèm bánh, không encoder** và **4 pin AA kiềm Philips LR6P4B/97 nối tiếp** cho bản thử đầu; xem [BOM và đường nguồn](PROJECT_PLAN.md). TB6612FNG là phương án driver đang có trong code. Chưa xác nhận đã mua pin, module cầu H, ổn áp 5 V và chassis, hoặc dòng motor thật; giữ motor tắt đến khi đo dòng, kiểm tra nguồn, cực tính và STBY pull-down ngoài. |
 | Encoder | Chưa có driver, pinout hay điều khiển tốc độ dùng encoder. PWM hiện là hở vòng; quay theo góc dùng gyro MPU6050. Encoder để sau phiên bản 1. |
-| HC-SR04 Echo | PA0 cần hạ mức 5 V xuống 3,3 V. Đo xung Trigger/Echo, timeout và khoảng cách với vật ở nhiều bề mặt. Main chưa có lọc median. |
+| HC-SR04 Echo | PA0 cần hạ mức 5 V xuống 3,3 V. Đo xung Trigger/Echo, timeout và khoảng cách với vật ở nhiều bề mặt. Đã có lọc bất đối xứng (logic thuần, chạy host); chưa thử trên cảm biến thật. Chưa xác nhận cờ `CC1IF` đặt ở cạnh lên trên phần cứng (bản sửa echo phụ thuộc điều này). |
 | Hiệu chuẩn IMU | Xác nhận module/AD0, data-ready, thời gian ổn định sau wake, hướng trục và bias qua nhiều lần khởi động. Host test chỉ mô phỏng thanh ghi, chưa chứng minh cảm biến thật. |
 | STOP/heartbeat | Đo từ khi nút/lỗi cảm biến/mất check-in đến lúc STBY thấp. Thử Decision treo trong khi PWM đang chạy trên giá đỡ, rồi thử rearm sau khi phục hồi. |
-| Quay 90° | Đo góc thực và drift; timeout hiện chuyển FSM sang CHECK, chưa phân loại là lỗi quay không đạt góc. |
+| Quay 90° | Đo góc thực và drift. Timeout quay đã là lần thử thất bại (host test); chưa có số đo `YAW_TURN_TARGET_DEG`/`T_TURN_TIMEOUT_MS` trên xe. |
 | RAM/RTOS | Linker báo RAM tĩnh, chưa đo stack high-water mark, MSP hay độ trễ task khi I2C/UART timeout. |
 
-## Phân công gần nhất
+## Việc tiếp theo (cổng kiểm tra, không có ngày)
 
-| Mốc | Việc | Cổng chung |
+| Cổng | Việc | Bằng chứng để đóng |
 | --- | --- | --- |
-| Đến 26/09 | Review safety latch/cắt STBY, host test treo Decision; xác nhận mã motor TT, module cầu H và dòng phù hợp; Review hiệu chuẩn IMU 64 mẫu, data-ready; kiểm tra module MPU/HC-SR04 và sơ đồ 4 AA → 5 V logic | Xác nhận pin/hộp, ổn áp, chassis thực có và kịch bản thử trên giá đỡ; CI xanh |
-| 27/09–03/10 | Bring-up clock/SWD, đo GPIO/PWM và reset/STBY trên board; đo độ trễ STOP; Đo I2C, Echo, telemetry số có dấu và pattern buzzer; ghi log khi lỗi bus/cảm biến | Có số đo, không chỉ bản build; cập nhật pinout, BOM và ngưỡng `[DO]` |
-| 04–10/10 | Kiểm tra 5 task, stack và đường fault/rearm; Kiểm tra range/tilt/gyro khi motor gây nhiễu | Review chéo trước khi thử xe chạy |
+| Bench HC-SR04 | Đo 20/50/100/200 cm, tỉ lệ timeout, thử che cảm biến; xác nhận chia áp PA0 | Log UART (`range_mm`, `range_st`) + ảnh/ghi chú bố trí |
+| Bench MPU6050 | Offset gyro, tilt, drift yaw nhiều lần boot | Log UART (`yaw_dps`, `imu_st`, `tilt_fault`) |
+| Safety trên board | Đo STOP→STBY thấp bằng logic analyzer; stack HWM từng task | Số đo kèm ngày, phần cứng, commit SHA |
+| Tính năng còn lại | Gộp tLog+tBuzzer → tHmi, `configUSE_TIMERS 0`; tách `motor_shaper` thuần; SIL plant + acceptance test | Test host + cập nhật `APP_TASK_COUNT`, static assert RAM, `docs/diagrams/` |
 
-Không có deadline cố định; mốc là cổng kiểm tra (có số đo), không phải ngày. Cầu H đã được chọn trên giấy, nhưng nếu board/module thực tế hoặc thông số motor chưa được xác nhận thì giữ motor ở trạng thái tắt; phần code đã có không xác nhận pinout đúng với linh kiện sẽ mua. Hai người ghi lại kết quả đo kèm ngày, phần cứng và commit SHA trước khi đánh dấu hoàn thành.
+Giữ motor tắt đến khi đo dòng, kiểm tra nguồn, cực tính và STBY pull-down ngoài. Chỉ ghi "đã đo" khi có số; số từ host sim ghi rõ là mô phỏng.

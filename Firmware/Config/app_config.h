@@ -30,6 +30,9 @@
 #define UART_TIMEOUT_MS 20U
 #define D_STOP_MM 250U
 #define D_CLEAR_MM 350U
+/* [DO] So mau OK lien tiep de xac nhan "thoang" (xem range_filter.h). Moi mau
+ * them ~SENSOR_RANGE_PERIOD_MS do tre khi vat can bien mat — uoc luong, chua do. */
+#define RANGE_FILTER_CONFIRM_SAMPLES 3U
 #define YAW_TURN_TARGET_DEG 90U
 #define YAW_TURN_TARGET_MDEG (YAW_TURN_TARGET_DEG * 1000UL)
 #define T_TURN_TIMEOUT_MS 1000U

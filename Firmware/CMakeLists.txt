@@ -144,6 +144,7 @@ add_executable(${TARGET_ELF}
   Drivers/Devices/Src/buzzer.c
   App/Src/safety_monitor.c
   App/Src/sensor_manager.c
+  App/Src/range_filter.c
   App/Src/obstacle_avoidance.c
   App/Src/robot_car.c
 )

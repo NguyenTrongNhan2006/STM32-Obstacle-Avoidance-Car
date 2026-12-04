@@ -37,3 +37,8 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_fsm.c App/Src/obstacle_avoidance.c \
   -o build/host-tests/fsm
 ./build/host-tests/fsm
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_range_filter.c App/Src/range_filter.c \
+  -o build/host-tests/range_filter
+./build/host-tests/range_filter
