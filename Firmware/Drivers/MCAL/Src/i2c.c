@@ -10,10 +10,15 @@
  * qua ngay trong mot lan goi, nen khong co cho de tra "dang chay". Doi sang
  * non-blocking that se can tach arm/poll giong timebase_capture_arm().
  *
- * Chi phi thuc te: doc burst 14 byte @400 kHz mat khoang 0,4 ms. Worst case la
- * timeout_ms (10 ms) khi bus hong. Nguoi goi la tSensor (priority 2), nen:
+ * Chi phi: doc burst 14 byte o 100 kHz (IMU_I2C_SPEED_HZ) mat khoang 1,6 ms ly
+ * thuyet (~9 bit/byte x 17 byte / 100 kHz), CHUA DO tren board. Worst case KHONG
+ * phai timeout_ms (10 ms): HAL doi co BUSY bang hang so cung 25 ms
+ * (I2C_TIMEOUT_BUSY_FLAG, stm32f1xx_hal_i2c.c:338) truoc khi xet timeout cua
+ * tham so, nen mot lan goi khi bus ket BUSY co the chan ~25 ms + phan con lai.
+ * Nguoi goi la tSensor (priority 2), nen:
  *   - tSafety (priority 4) van preempt duoc ngay, duong an toan khong bi tre.
- *   - tDecision (priority 1) co the bi tre toi 10 ms tren chu ky 20 ms cua no.
+ *   - tDecision (priority 1) co the bi tre ~25 ms, tuc LON HON chu ky 20 ms cua
+ *     no, khi bus ket. Day la uoc luong tu ma HAL, chua do.
  * Neu do duoc tre that va thay khong chap nhan duoc, chuyen sang
  * HAL_I2C_Mem_Read_IT + semaphore tu i2c_irq_event() — ISR da duoc dinh tuyen
  * san tu buoc 0.

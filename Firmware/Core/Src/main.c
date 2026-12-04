@@ -42,7 +42,8 @@ _Static_assert(
     sizeof(task_stacks) + sizeof(idle_stack) + sizeof(timer_stack) +
     sizeof(task_controls) + sizeof(idle_control) + sizeof(timer_control) +
     2U * sizeof(StaticQueue_t) + sizeof(sample_t) + sizeof(imu_sample_t) +
-    sizeof(StaticEventGroup_t) + APP_KERNEL_DATA_RESERVE_BYTES + APP_MSP_RESERVE_BYTES
+    2U * sizeof(StaticEventGroup_t) + /* egSafety + egAlive */
+    APP_KERNEL_DATA_RESERVE_BYTES + APP_MSP_RESERVE_BYTES
     < APP_SRAM_BYTES, "Static RAM planning budget exceeded");
 
 void vApplicationGetIdleTaskMemory(StaticTask_t **control, StackType_t **stack, uint32_t *depth)
