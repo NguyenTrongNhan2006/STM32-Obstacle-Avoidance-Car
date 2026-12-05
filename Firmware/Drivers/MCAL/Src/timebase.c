@@ -1,5 +1,6 @@
 #include "timebase.h"
 #include "board_config.h"
+#include "echo_capture.h"
 #include "stm32f1xx_hal.h"
 
 /* timebase la chu so huu duy nhat cua TIM2 (xem bang owners trong
@@ -24,23 +25,12 @@ _Static_assert(RANGE_CAPTURE_CHANNEL == 1U,
  * cua mot phep do, doc lap voi deadline mem theo ms ben duoi. */
 #define CAPTURE_PERIOD_TICKS 0xFFFFU
 
-/* Trang thai mot phep do.
- * Chi nguoi goi (tSensor) chuyen sang ARMED va tu ARMED ve IDLE.
- * Chi ISR chuyen ARMED -> DONE hoac ARMED -> OVERRUN.
- * Nho phan vai nhu vay, khong can critical section khi doc.
- */
-typedef enum {
-    CAPTURE_IDLE = 0,   /* chua arm, hoac ket qua da duoc lay */
-    CAPTURE_ARMED,      /* dang cho canh xuong */
-    CAPTURE_DONE,       /* CCR2 da co do rong xung hop le */
-    CAPTURE_OVERRUN     /* bo dem tran truoc khi co canh xuong */
-} capture_state_t;
-
+/* Trang thai mot phep do nam trong echo_capture_t (logic thuan C, test tren host).
+ * File nay chi doc/ghi thanh ghi TIM2 va dich co SR thanh bit su kien. */
 static TIM_HandleTypeDef capture_timer;
 static bool initialized;
 static uint32_t armed_ms;
-static volatile capture_state_t capture_state = CAPTURE_IDLE;
-static volatile uint32_t capture_width_us;
+static echo_capture_t echo;
 
 status_t timebase_init(const timebase_config_t *config)
 {
@@ -120,7 +110,7 @@ status_t timebase_init(const timebase_config_t *config)
     HAL_NVIC_SetPriority(TIM2_IRQn, IRQ_PRIO_ECHO, 0U);
     HAL_NVIC_EnableIRQ(TIM2_IRQn);
 
-    capture_state = CAPTURE_IDLE;
+    echo = (echo_capture_t){ .state = ECHO_IDLE };
     initialized = true;
     return STATUS_OK;
 }
@@ -132,11 +122,10 @@ status_t timebase_capture_arm(void)
     if (!initialized) { return STATUS_NOT_READY; }
 
     /* Tat rieng hai nguon ngat cua TIM2 thay vi __disable_irq(): chi chan dung
-     * ISR co the ghi vao capture_state, khong lam tre bat ky ngat nao khac. */
+     * ISR co the ghi vao echo.state, khong lam tre bat ky ngat nao khac. */
     __HAL_TIM_DISABLE_IT(&capture_timer, TIM_IT_CC2 | TIM_IT_UPDATE);
 
-    capture_state = CAPTURE_ARMED;
-    capture_width_us = 0U;
+    echo_capture_arm(&echo);
     armed_ms = HAL_GetTick();
 
     __HAL_TIM_CLEAR_FLAG(&capture_timer,
@@ -161,32 +150,11 @@ status_t timebase_capture_us(uint32_t *pulse_us, uint32_t timeout_us)
     *pulse_us = 0U;
     if (!initialized) { return STATUS_NOT_READY; }
 
-    switch (capture_state) {
-    case CAPTURE_DONE:
-        *pulse_us = capture_width_us;
-        capture_state = CAPTURE_IDLE;
-        return STATUS_OK;
-
-    case CAPTURE_OVERRUN:
-        capture_state = CAPTURE_IDLE;
-        return STATUS_TIMEOUT;
-
-    case CAPTURE_ARMED:
-        /* Deadline mem, do phan giai 1 ms cua HAL tick — lam tron len de khong
-         * bao timeout som hon yeu cau. Deadline cung la lan tran bo dem o
-         * 65_536 us, do ISR phat hien. Hai lop nay doc lap nhau: mat canh
-         * xuong thi lop cung bat, treo ca ISR thi lop mem van bat. */
-        timeout_ms = (timeout_us + 999U) / 1000U;
-        if ((uint32_t)(HAL_GetTick() - armed_ms) >= timeout_ms) {
-            capture_state = CAPTURE_IDLE;
-            return STATUS_TIMEOUT;
-        }
-        return STATUS_NOT_READY;
-
-    case CAPTURE_IDLE:
-    default:
-        return STATUS_NOT_READY;
-    }
+    /* Deadline mem, do phan giai 1 ms cua HAL tick — lam tron len de khong bao
+     * timeout som hon yeu cau. Hai lop timeout doc lap: mat canh xuong thi lop
+     * cung (tran bo dem, ISR phat hien) bat, treo ca ISR thi lop mem van bat. */
+    timeout_ms = (timeout_us + 999U) / 1000U;
+    return echo_capture_poll(&echo, (uint32_t)(HAL_GetTick() - armed_ms), timeout_ms, pulse_us);
 }
 
 void timebase_irq_capture(void)
@@ -199,23 +167,21 @@ void timebase_irq_capture(void)
      * khong goi API RTOS. Bit trong TIM_SR la rc_w0 nen ghi ~FLAG chi xoa dung
      * co do va giu nguyen cac co khac.
      */
+    uint32_t events = 0U;
+    uint32_t ccr2 = 0U;
+
     if ((flags & TIM_SR_UIF) != 0U) {
         timer->SR = ~TIM_SR_UIF;
-        /* Nho URS = 1, UIF chi den tu tran bo dem that: xung Echo dai hon
-         * 65_536 us, tuc khong co canh xuong hop le trong tam do. */
-        if (capture_state == CAPTURE_ARMED) { capture_state = CAPTURE_OVERRUN; }
+        events |= ECHO_EVT_UPDATE;
     }
-
+    /* CC1IF khong bat ngat nhung van duoc phan cung dat khi co canh len; timebase_
+     * capture_arm() xoa no, nen neu dang set o day thi canh len xay ra SAU arm. */
+    if ((flags & TIM_SR_CC1IF) != 0U) { events |= ECHO_EVT_RISING; }
     if ((flags & TIM_SR_CC2IF) != 0U) {
-        const uint32_t width_us = timer->CCR2;   /* doc CCR2 tu xoa CC2IF */
-        /* Neu ca UIF lan CC2IF cung den trong mot lan doc (canh xuong roi dung
-         * luc tran), nhanh tren da dat OVERRUN va gia tri nay bi bo qua. Ngu y
-         * nghieng ve phia bao timeout — an toan hon la bao mot khoang cach sai. */
-        if (capture_state == CAPTURE_ARMED) {
-            capture_width_us = width_us;
-            capture_state = CAPTURE_DONE;
-        }
+        ccr2 = timer->CCR2;   /* doc CCR2 tu xoa CC2IF */
+        events |= ECHO_EVT_FALLING;
     }
+    echo_capture_on_irq(&echo, events, ccr2);
 
     if ((flags & TIM_SR_CC2OF) != 0U) {
         timer->SR = ~TIM_SR_CC2OF;

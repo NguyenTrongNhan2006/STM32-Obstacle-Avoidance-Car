@@ -1,3 +1,4 @@
+#include "mpu6050_scale.h"
 #include "mpu6050.h"
 #include "board_config.h"
 #include "app_config.h"
@@ -240,8 +241,8 @@ int16_t mpu6050_yaw_rate_dps(const imu_sample_t *sample)
     if (raw_z > -GYRO_Z_DEADBAND_LSB && raw_z < GYRO_Z_DEADBAND_LSB) {
         return 0;
     }
-    /* FS_SEL=0 (+-250 dps) -> 131 LSB/(deg/s) */
-    return (int16_t)(raw_z / 131);
+    /* He so scale lay tu mpu6050_scale.h (FS_SEL=0, +-250 dps). */
+    return (int16_t)(raw_z / MPU6050_GYRO_LSB_PER_DPS);
 }
 
 bool mpu6050_tilt_exceeded(const imu_sample_t *sample)

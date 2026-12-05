@@ -105,7 +105,6 @@ if(EXISTS ${FREERTOS_CONFIG})
     ${TP}/FreeRTOS-Kernel/queue.c
     ${TP}/FreeRTOS-Kernel/stream_buffer.c
     ${TP}/FreeRTOS-Kernel/tasks.c
-    ${TP}/FreeRTOS-Kernel/timers.c
     ${TP}/FreeRTOS-Kernel/portable/GCC/ARM_CM3/port.c
   )
   target_include_directories(freertos_kernel SYSTEM PUBLIC
@@ -129,19 +128,23 @@ add_executable(${TARGET_ELF}
   Core/Src/stm32f1xx_it.c
   Drivers/MCAL/Src/gpio.c
   Drivers/MCAL/Src/timebase.c
+  Drivers/MCAL/Src/echo_capture.c
   Drivers/MCAL/Src/pwm.c
   Drivers/MCAL/Src/i2c.c
   Drivers/MCAL/Src/exti.c
   Drivers/MCAL/Src/uart_debug.c
   Drivers/MCAL/Src/watchdog.c
   Drivers/Devices/Src/motor_tb6612.c
+  Drivers/Devices/Src/motor_shaper.c
   Drivers/Devices/Src/ultrasonic_hcsr04.c
+  Drivers/Devices/Src/ultrasonic_convert.c
   Drivers/Devices/Src/mpu6050.c
   Drivers/Devices/Src/button.c
   Drivers/Devices/Src/status_led.c
   Drivers/Devices/Src/buzzer.c
   App/Src/safety_monitor.c
   App/Src/sensor_manager.c
+  App/Src/range_filter.c
   App/Src/obstacle_avoidance.c
   App/Src/robot_car.c
 )

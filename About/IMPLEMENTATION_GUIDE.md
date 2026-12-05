@@ -1,4 +1,4 @@
-# Hướng dẫn triển khai cho Nhân và Hưng
+# Hướng dẫn triển khai cho Nhân
 
 ## 1. Chuẩn bị bản làm việc
 
@@ -44,7 +44,7 @@ Project sources dùng `-Wall -Wextra -Wpedantic -Wshadow -Wdouble-promotion`. CM
 3. Breakpoint ở main và sau SystemClock_Config; kiểm tra SystemCoreClock = 72 MHz. Nếu assert, xem `g_assert_file/g_assert_line`; không tắt assert để né lỗi.
 4. Quan sát STBY luôn thấp. UART 115200 8N1 dự kiến in “Skeleton: motor disabled, algorithms TODO”.
 5. Xác nhận SysTick chạy trước scheduler (HAL timeout còn tiến), và sau scheduler cả HAL tick/kernel tick vẫn tăng với tần số dự kiến.
-6. Kiểm tra debugger thấy năm Task ứng dụng, Idle, timer service. tSafety/tSensor/tDecision/tLog/tBuzzer hiện chỉ chờ 100 ms; không mong xe tự chạy.
+6. Kiểm tra debugger thấy bốn Task ứng dụng và Idle (không có timer service). tSafety/tSensor/tDecision/tHmi hiện chỉ chờ 100 ms; không mong xe tự chạy.
 7. Ghi board revision, commit SHA, công cụ, nguồn cấp và kết quả vào biên bản. Chỉ sau khi đạt mới nối từng driver thật.
 
 Nếu HSE không khởi động, HAL timeout rồi assert là hành vi dự kiến. Không sửa vòng chờ thành vô hạn để che mất lỗi clock. Mọi peripheral IRQ ngoài SysTick đang trap; phải triển khai route và clear pending trước khi bật nguồn ngắt.
@@ -62,16 +62,16 @@ Không đồng loạt nối tất cả TODO vào Task. Sau từng module, giữ 
 
 ## 5. Các mốc kỹ thuật
 
-| Mốc | Nhân | Hưng | Điều kiện chuyển mốc |
-| --- | --- | --- | --- |
-| A — nền | Xác minh clock, RTOS, GPIO, SWD | Xác minh UART và sơ đồ nguồn/sensor | Boot ổn, motor tắt, ghi build + board evidence |
-| B — MCAL | PWM TIM3, EXTI8, TIM2 capture | I2C1 + lỗi/timeout, định dạng log | Chứng minh ngoại vi riêng, chưa chạy FSM |
-| C — Devices | Cầu H, button, LED trên giá đỡ | HC-SR04, MPU6050, buzzer | Có mẫu hợp lệ và trạng thái lỗi phân biệt |
-| D — dữ liệu | Safety event contract | Hai mailbox, timestamp, stale detection inputs | Nhiều consumer đọc không mất mẫu |
-| E — ứng dụng | FSM deadline và một output boundary | Sensor scheduling + fault injection | STOP/fault thắng motion; không tự restart |
-| F — xe cơ bản | Điều khiển ở tốc độ thấp | Đo range/tilt/log và false alarm | Qua checklist xe cơ bản trước 07/11 |
-| G — mở rộng | Gyro-assisted turn nếu đủ điều kiện | Bias/relative angle + plot telemetry | Có số liệu so sánh với baseline |
-| H — hoàn thiện | Regression, memory, release | Soak, dữ liệu, video và báo cáo | Freeze tính năng 05/12; bàn giao 20/12 |
+| Mốc | Việc | Điều kiện chuyển mốc |
+| --- | --- | --- |
+| A — nền | Xác minh clock, RTOS, GPIO, SWD; Xác minh UART và sơ đồ nguồn/sensor | Boot ổn, motor tắt, ghi build + board evidence |
+| B — MCAL | PWM TIM3, EXTI8, TIM2 capture; I2C1 + lỗi/timeout, định dạng log | Chứng minh ngoại vi riêng, chưa chạy FSM |
+| C — Devices | Cầu H, button, LED trên giá đỡ; HC-SR04, MPU6050, buzzer | Có mẫu hợp lệ và trạng thái lỗi phân biệt |
+| D — dữ liệu | Safety event contract; Hai mailbox, timestamp, stale detection inputs | Nhiều consumer đọc không mất mẫu |
+| E — ứng dụng | FSM deadline và một output boundary; Sensor scheduling + fault injection | STOP/fault thắng motion; không tự restart |
+| F — xe cơ bản | Điều khiển ở tốc độ thấp; Đo range/tilt/log và false alarm | Qua checklist xe cơ bản |
+| G — mở rộng | Gyro-assisted turn nếu đủ điều kiện; Bias/relative angle + plot telemetry | Có số liệu so sánh với baseline |
+| H — hoàn thiện | Regression, memory, release; Soak, dữ liệu, video và báo cáo | Freeze tính năng khi đủ cổng; bàn giao khi đủ bằng chứng |
 
 Việc bật I2C/TIM thật cần thêm HAL module hoặc cách triển khai ngoại vi đã thống nhất; HAL config hiện chưa bật hai nhóm này. Đó là công việc của mốc B, không phải tính năng đã có trong skeleton.
 
@@ -93,6 +93,6 @@ Chỉ dùng cấp phát static; không thêm heap implementation, libc formattin
 
 ## 8. Review và tích hợp
 
-PR ghi: thay đổi hành vi, owner file, cách thử, số đo, case lỗi và giới hạn. Người review thử ít nhất một case lỗi mà tác giả chưa dùng. Nhân quản lý main/config/IRQ/CMake; Hưng gửi yêu cầu source/pin/API trong PR, không sửa song song gây xung đột.
+PR ghi: thay đổi hành vi, owner file, cách thử, số đo, case lỗi và giới hạn. Trước khi merge, tự thử ít nhất một case lỗi chưa dùng khi viết code. Nhân quản lý main/config/IRQ/CMake.
 
 Mỗi tuần dành một buổi ghép xe và đo chung. Kết quả chưa đạt vẫn ghi rõ; không sửa test cho khớp số đẹp. Xem [timeline](TEAM_TIMELINE.md) để biết khi nào phải bỏ tính năng mở rộng.

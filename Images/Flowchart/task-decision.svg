@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="914" viewBox="0 0 1060 914" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1060" height="914" fill="white"/>
+<text x="30" y="28.0" font-size="22" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">FLW-02C — tDecision (P1, 20 ms)</text>
+<text x="30" y="56.0" font-size="13" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">robot_car_update() trong App/Src/robot_car.c</text>
+<rect x="180" y="100" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="122.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">tDecision — mỗi 20 ms</text>
+<polyline points="330,144 330,178" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="178" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="201.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">safe_now = safety_is_clear_to_run()</text>
+<polyline points="330,224 330,258" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,258.0 540.0,298.0 330,338.0 120.0,298.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="290.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Cạnh lên của safe_now</text>
+<text x="330" y="305.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">và FSM đang FAULT?</text>
+<rect x="560" y="263.5" width="480" height="69" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="283.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → obstacle_avoidance_init()</text>
+<text x="800.0" y="298.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">(đường DUY NHẤT thoát FAULT: rearm có chủ đích)</text>
+<text x="800.0" y="312.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → giữ nguyên</text>
+<polyline points="540,298.0 560,298.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,338 330,372" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,372.0 540.0,412.0 330,452.0 120.0,412.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="412.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">sensor_manager_get_latest() OK?</text>
+<rect x="560" y="377.5" width="480" height="69" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="397.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → chạy FSM bên dưới</text>
+<text x="800.0" y="412.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → request giữ MOTOR_STOP, không dùng lại lệnh cũ,</text>
+<text x="800.0" y="426.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">vẫn đi tiếp tới LED/còi/motor_apply</text>
+<polyline points="540,412.0 560,412.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,452 330,486" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="486" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="509.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">obstacle_avoidance_update(input)</text>
+<rect x="545" y="474.5" width="495" height="69" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="494.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">input = { range, imu, safety_clear, now_ms }</text>
+<text x="792.5" y="509.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">FSM không gọi safety/RTOS bên trong</text>
+<text x="792.5" y="523.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xem Images/FSM/fsm-car</text>
+<polyline points="530,509.0 545,509.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,532 330,566" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="566" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="589.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">status_led_set() · buzzer_set()</text>
+<rect x="545" y="569.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="589.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Chỉ ghi ý định; tHmi mới chạm chân còi</text>
+<polyline points="530,589.0 545,589.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,612 330,646" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="646" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="669.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">motor_apply(request, speed)</text>
+<rect x="545" y="634.5" width="495" height="69" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="654.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Điểm ra lệnh motor DUY NHẤT, đúng 1 lần mỗi vòng.</text>
+<text x="792.5" y="669.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Kiểm tra lại predicate safety; plan (guard 60 ms + slew)</text>
+<text x="792.5" y="683.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">→ drive() → raise_stby qua safety (critical section)</text>
+<polyline points="530,669.0 545,669.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,692 330,726" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="726" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="749.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">safety_check_in(ALIVE_BIT_DECISION)</text>
+<polyline points="330,772 330,806" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="180" y="806" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="828.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xTaskDelayUntil(20 ms)</text>
+<polyline points="180,828.0 60,828.0 60,201.0 130,201.0" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#a-b)"/>
+<rect x="46.1" y="487.2" width="27.8" height="32.6" fill="white" fill-opacity="0.92" rx="3"/>
+<text x="60" y="496.4" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lặp</text>
+<text x="60" y="510.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lại</text>
+<text x="30" y="900.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">Nguồn: Firmware/Core/Src/main.c, App/Src/*.c. Chu kỳ là [DO], chưa đo trên board.</text>
+</svg>

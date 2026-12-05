@@ -78,7 +78,9 @@ guard còn lại.
 | **G3a** | `STOP` → `TURN_LEFT` | `attempts < MAX_AVOIDANCE_ATTEMPTS` **và** `attempts` sau khi tăng là **lẻ** | `attempts++`; `entered_ms = now_ms` |
 | **G3b** | `STOP` → `TURN_RIGHT` | Như G3a nhưng `attempts` sau khi tăng là **chẵn** | như trên |
 | **G4** | `STOP` → `FAULT` | `attempts >= MAX_AVOIDANCE_ATTEMPTS` (3) | `enter_state(FAULT)` |
-| **G5** | `TURN_*` → `CHECK` | `now_ms − entered_ms >= T_TURN_MS` (400 ms) | `enter_state(CHECK)` |
+| **G5** | `TURN_*` → `CHECK` | yaw tích phân `>= YAW_TURN_TARGET_MDEG` (IMU `SAMPLE_OK`) | `enter_state(CHECK)` |
+| **G5b** | `TURN_*` → `STOP` | `now_ms − entered_ms >= T_TURN_TIMEOUT_MS` mà chưa đủ góc | lần thử thất bại; `STOP` tiếp tục tiêu ngân sách `attempts` |
+| **G5c** | `TURN_*` → `FAULT` | IMU `status != SAMPLE_OK` khi đang quay | không có nhánh quay open-loop |
 | **G6** | `CHECK` → `FORWARD` | Mẫu **mới** (xem §4) **và** `clear_ahead` | `attempts = 0`; `request = MOTOR_FORWARD` |
 | **G7a/b** | `CHECK` → `TURN_LEFT`/`TURN_RIGHT` | Mẫu mới, **không** `clear_ahead`, còn lượt thử | `attempts++`, hướng theo `next_turn()` |
 | **G8** | `CHECK` → `FAULT` | Mẫu mới, không thoáng, `attempts >= MAX_AVOIDANCE_ATTEMPTS` | `enter_state(FAULT)` |
@@ -105,8 +107,7 @@ static car_state_t next_turn(uint8_t attempts)
 | 3 | `CAR_TURN_LEFT` |
 | ≥ 3 ở lần kiểm tra kế tiếp | → `CAR_FAULT` |
 
-> ⚠️ `T_TURN_MS = 400` là `[DO]`. **Không suy ra góc quay từ con số này** — chưa có
-> encoder hay phản hồi yaw, nên thời gian quay không tương đương góc.
+> ⚠️ Điều kiện hoàn tất quay là góc yaw tích phân từ gyro Z (hệ số 131 LSB/dps ở `mpu6050_scale.h`), không phải thời gian. `YAW_TURN_TARGET_DEG` và `T_TURN_TIMEOUT_MS` là `[DO]`; độ trôi gyro chưa đo.
 
 ## 4. Mẫu "mới" trong `CHECK` — và chống tràn tick
 
@@ -165,7 +166,8 @@ flowchart TB
 | --- | --- | --- |
 | `D_STOP_MM` | 250 mm | `[DO]` |
 | `D_CLEAR_MM` | 350 mm | `[DO]` — hysteresis 100 mm; một ngưỡng duy nhất sẽ gây dao động |
-| `T_TURN_MS` | 400 ms | `[DO]` |
+| `YAW_TURN_TARGET_DEG` | 90° | `[DO]` |
+| `T_TURN_TIMEOUT_MS` | 1000 ms | `[DO]` |
 | `MAX_AVOIDANCE_ATTEMPTS` | 3 | tránh vòng lặp quay vô hạn khi kẹt góc tường |
 | `SENSOR_STALE_MS` | 200 ms | `[DO]` |
 | `DRIVE_SPEED_PERCENT` | 35 % | `[DO]` |
@@ -188,17 +190,17 @@ d_stop >= v_max × (t_sample + t_scheduling + t_actuation)
 trả về `motor_cmd_t` rồi kết thúc. Thời lượng state đo bằng `entered_ms`.
 
 ```c
-/* SAI — khóa FSM 400 ms; nút bấm và cảm biến bị bỏ qua suốt khoảng đó */
+/* SAI — khóa FSM; nút bấm và cảm biến bị bỏ qua suốt khoảng đó */
 case CAR_TURN_LEFT:
     *request = MOTOR_TURN_LEFT;
-    vTaskDelay(pdMS_TO_TICKS(T_TURN_MS));
+    vTaskDelay(pdMS_TO_TICKS(T_TURN_TIMEOUT_MS));
     enter_state(context, CAR_CHECK, now_ms);
     break;
 
 /* ĐÚNG — mỗi lần update vẫn đánh giá lại toàn bộ guard */
 case CAR_TURN_LEFT:
 case CAR_TURN_RIGHT:
-    if (in_state_ms >= T_TURN_MS) {
+    if (turn_complete) {
         enter_state(context, CAR_CHECK, now_ms);
     } else {
         *request = (context->state == CAR_TURN_LEFT) ? MOTOR_TURN_LEFT : MOTOR_TURN_RIGHT;
