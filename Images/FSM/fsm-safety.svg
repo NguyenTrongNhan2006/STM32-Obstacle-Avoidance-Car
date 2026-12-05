@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="860" viewBox="0 0 1500 860" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1500" height="860" fill="white"/>
+<text x="30" y="28.0" font-size="22" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">FSM-02 — Safety / STOP / rearm</text>
+<text x="30" y="56.0" font-size="13" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">App/Src/safety_monitor.c · chạy trong tSafety mỗi 10 ms · trạng thái nằm trong egSafety (bit chốt) và egAlive</text>
+<rect x="60" y="130" width="380" height="140" rx="16" fill="#fee2e2" stroke="#334155" stroke-width="2.5"/>
+<text x="250.0" y="174.7" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">INHIBITED</text>
+<text x="250.0" y="191.6" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">≥ 1 bit trong SAFETY_INHIBIT_MASK</text>
+<text x="250.0" y="208.5" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">STBY bị kéo thấp mỗi vòng tSafety</text>
+<text x="250.0" y="225.4" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">(robot_car/motor_apply bị từ chối)</text>
+<rect x="860" y="130" width="380" height="140" rx="16" fill="#dcfce7" stroke="#334155" stroke-width="2.5"/>
+<text x="1050.0" y="174.7" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">CLEAR_TO_RUN</text>
+<text x="1050.0" y="191.6" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">egSafety = 0</text>
+<text x="1050.0" y="208.5" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">motor_apply được phép;</text>
+<text x="1050.0" y="225.4" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="bold">STBY chỉ nâng qua safety_raise_stby_if_clear()</text>
+<circle cx="30" cy="200" r="8" fill="#334155"/>
+<polyline points="38,200 60,200" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<text x="30" y="290.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">boot: STOP | SENSOR_FAULT</text>
+<polyline points="440,170 860,170" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="487.6" y="113.7" width="324.8" height="32.6" fill="white" fill-opacity="0.92" rx="3"/>
+<text x="650" y="122.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Nút (cạnh lên, debounce 25 ms) khi đang inhibit:</text>
+<text x="650" y="137.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">chỉ xóa bit ĐÃ CHỨNG MINH hết lỗi — cần xóa HẾT</text>
+<polyline points="860,240 440,240" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#a-r)"/>
+<rect x="497.5" y="273.7" width="305.0" height="32.6" fill="white" fill-opacity="0.92" rx="3"/>
+<text x="650" y="282.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Đặt bit chốt (bất kỳ):</text>
+<text x="650" y="297.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">STOP · SENSOR_FAULT · TILT_FAULT · TASK_FAULT</text>
+<rect x="60" y="360" width="1180" height="250" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="80" y="380.0" font-size="14" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">Bit và điều kiện (egSafety)</text>
+<text x="90" y="420.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">SAFETY_BIT_STOP</text>
+<text x="330" y="420.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#334155" font-weight="normal">Đặt: nhấn nút khi đang CLEAR · Xóa: nhấn nút để rearm (luôn xóa được)</text>
+<text x="90" y="466.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">SAFETY_BIT_SENSOR_FAULT</text>
+<text x="330" y="466.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#334155" font-weight="normal">Đặt: range hoặc IMU không SAMPLE_OK / quá 200 ms / chưa có mẫu · Xóa khi rearm CHỈ KHI range_ok &amp;&amp; imu_ok</text>
+<text x="90" y="512.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">SAFETY_BIT_TILT_FAULT</text>
+<text x="330" y="512.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#334155" font-weight="normal">Đặt: IMU ok nhưng cos²(tilt) &lt; 3/4 (≈ 30°, [DO]) · Xóa khi rearm CHỈ KHI imu_ok &amp;&amp; thẳng đứng</text>
+<text x="90" y="558.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">SAFETY_BIT_TASK_FAULT</text>
+<text x="330" y="558.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#334155" font-weight="normal">Đặt: cửa sổ 100 ms trôi qua mà tSensor hoặc tDecision không check-in (kèm gpio_emergency_stop) · Xóa khi rearm CHỈ KHI cả hai đã khỏe</text>
+<text x="90" y="590.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#b45309" font-weight="normal">Bit chốt: không có đường tự xóa; thiếu/NOT_READY/stale là bằng chứng LỖI. Nút không bao giờ xóa một lỗi chưa được chứng minh hết.</text>
+<rect x="60" y="650" width="1180" height="150" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6"/>
+<text x="80" y="672.0" font-size="14" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">Giám sát task-alive &amp; IWDG</text>
+<text x="80" y="702.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="normal">• Mỗi 100 ms tSafety đọc VÀ xóa egAlive nguyên tử (tSensor bit0, tDecision bit1). tHmi KHÔNG được giám sát.</text>
+<text x="80" y="728.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="normal">• Cả hai check-in → watchdog_refresh() (chỗ DUY NHẤT refresh IWDG). Thiếu một → gpio_emergency_stop() + TASK_FAULT, không refresh.</text>
+<text x="80" y="754.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="normal">• tSafety treo → IWDG tự hết giờ (timeout 333 ms khi LSI ≈ 60 kHz theo comment trong watchdog.c; [DO], chưa đo).</text>
+<text x="80" y="780.0" font-size="12" text-anchor="start" dominant-baseline="central" fill="#b45309" font-weight="normal">• Thời gian STOP → STBY thấp: CHƯA ĐO (cần logic analyzer). Emergency path chỉ kéo STBY thấp.</text>
+</svg>

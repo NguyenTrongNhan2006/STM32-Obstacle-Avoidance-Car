@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1130" viewBox="0 0 1060 1130" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1060" height="1130" fill="white"/>
+<text x="30" y="28.0" font-size="22" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">FLW-02A — tSafety (P4, 10 ms)</text>
+<text x="30" y="56.0" font-size="13" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">safety_update() trong App/Src/safety_monitor.c</text>
+<rect x="180" y="100" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="122.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">tSafety — mỗi 10 ms</text>
+<polyline points="330,144 330,178" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,178.0 540.0,218.0 330,258.0 120.0,218.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="210.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Đã qua cửa sổ 100 ms</text>
+<text x="330" y="225.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">kể từ lần giám sát trước?</text>
+<rect x="560" y="198.0" width="480" height="40" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="218.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">supervise_tasks(): đọc VÀ xóa egAlive nguyên tử</text>
+<polyline points="540,218.0 560,218.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,258 330,292" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,292.0 540.0,332.0 330,372.0 120.0,332.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="324.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Cả tSensor và tDecision</text>
+<text x="330" y="339.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">đã check-in?</text>
+<rect x="560" y="306.0" width="480" height="52" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="324.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → watchdog_refresh() (chỗ DUY NHẤT refresh IWDG)</text>
+<text x="800.0" y="339.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → gpio_emergency_stop() + set TASK_FAULT</text>
+<polyline points="540,332.0 560,332.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,372 330,406" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="406" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="429.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Lấy snapshot range + IMU (peek)</text>
+<rect x="545" y="409.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="429.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">sensor_manager_get_latest()</text>
+<polyline points="530,429.0 545,429.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,452 330,486" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="486" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="509.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">range_ok / imu_ok = status OK và tuổi ≤ 200 ms</text>
+<rect x="545" y="483.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="501.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Thiếu/NOT_READY/stale = bằng chứng LỖI,</text>
+<text x="792.5" y="516.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">không bao giờ là bằng chứng khỏe</text>
+<polyline points="530,509.0 545,509.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,532 330,566" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,566.0 540.0,606.0 330,646.0 120.0,606.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="606.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">range hoặc IMU không ok?</text>
+<rect x="560" y="580.0" width="480" height="52" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="598.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → set SENSOR_FAULT (bit chốt, không tự xóa)</text>
+<text x="800.0" y="613.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → không làm gì</text>
+<polyline points="540,606.0 560,606.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,646 330,680" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,680.0 540.0,720.0 330,760.0 120.0,720.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="720.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">IMU ok nhưng không thẳng đứng?</text>
+<rect x="560" y="694.0" width="480" height="52" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="712.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">cos²(tilt) = az²/(ax²+ay²+az²) &lt; 3/4</text>
+<text x="800.0" y="727.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">(≈ 30°, [DO]) → set TILT_FAULT (bit chốt)</text>
+<polyline points="540,720.0 560,720.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,760 330,794" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,794.0 540.0,834.0 330,874.0 120.0,834.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="834.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Cạnh lên của nút (debounce 25 ms)?</text>
+<rect x="560" y="808.0" width="480" height="52" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="826.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có đang inhibit → rearm: chỉ xóa bit ĐÃ CHỨNG MINH hết lỗi</text>
+<text x="800.0" y="841.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không inhibit → set STOP</text>
+<polyline points="540,834.0 560,834.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,874 330,908" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,908.0 540.0,948.0 330,988.0 120.0,948.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="948.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">SAFETY_INHIBIT_MASK ≠ 0?</text>
+<rect x="560" y="913.5" width="480" height="69" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="933.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → gpio_emergency_stop() (STBY thấp), không cần</text>
+<text x="800.0" y="948.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">tDecision nhìn thấy STOP</text>
+<text x="800.0" y="962.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → để tDecision điều khiển</text>
+<polyline points="540,948.0 560,948.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,988 330,1022" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="180" y="1022" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="1044.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xTaskDelayUntil(10 ms)</text>
+<polyline points="180,1044.0 60,1044.0 60,218.0 120,218.0" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#a-b)"/>
+<rect x="46.1" y="603.7" width="27.8" height="32.6" fill="white" fill-opacity="0.92" rx="3"/>
+<text x="60" y="612.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lặp</text>
+<text x="60" y="627.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lại</text>
+<text x="30" y="1116.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">Nguồn: Firmware/Core/Src/main.c, App/Src/*.c. Chu kỳ là [DO], chưa đo trên board.</text>
+</svg>

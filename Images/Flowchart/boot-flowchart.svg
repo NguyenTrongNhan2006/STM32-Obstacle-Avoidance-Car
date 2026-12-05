@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1006" viewBox="0 0 1060 1006" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1060" height="1006" fill="white"/>
+<text x="30" y="28.0" font-size="22" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">FLW-01 — Boot và khởi tạo FreeRTOS</text>
+<text x="30" y="56.0" font-size="13" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">main() trong Core/Src/main.c; thứ tự đúng như trong code</text>
+<rect x="180" y="100" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="122.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Reset</text>
+<polyline points="330,144 330,178" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="178" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="201.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">HAL_Init(); NVIC priority grouping 4</text>
+<rect x="545" y="181.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="201.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">SysTick wrapper: HAL tick tăng trước/sau scheduler</text>
+<polyline points="530,201.0 545,201.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,224 330,258" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="258" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="281.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">gpio_init()</text>
+<rect x="545" y="255.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="273.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">STBY kéo thấp NGAY ĐẦU TIÊN:</text>
+<text x="792.5" y="288.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">treo trong init vẫn để motor ở standby</text>
+<polyline points="530,281.0 545,281.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,304 330,338" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="338" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="361.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">SystemClock_Config()</text>
+<rect x="545" y="335.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="353.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">HSE 8 MHz × 9 → SYSCLK 72 MHz</text>
+<text x="792.5" y="368.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">configASSERT(SystemCoreClock == 72 MHz)</text>
+<polyline points="530,361.0 545,361.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,384 330,418" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="418" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="441.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">timebase_init() · uart_debug_init()</text>
+<rect x="545" y="415.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="433.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">TIM2 capture (owner: timebase)</text>
+<text x="792.5" y="448.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">USART1 115200, writer duy nhất</text>
+<polyline points="530,441.0 545,441.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,464 330,498" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="498" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="521.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">i2c_init() · exti_init()</text>
+<rect x="545" y="495.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="513.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">I2C1 100 kHz chỉ cấu hình ngoại vi + giải phóng bus;</text>
+<text x="792.5" y="528.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">MPU6050 chưa nối KHÔNG làm assert fail</text>
+<polyline points="530,521.0 545,521.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,544 330,578" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="578" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="601.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">robot_car_init()</text>
+<rect x="545" y="566.5" width="495" height="69" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="586.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">safety_init (egSafety = STOP|SENSOR_FAULT),</text>
+<text x="792.5" y="601.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">sensor_manager_init, FSM init, LED, buzzer,</text>
+<text x="792.5" y="615.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">motor_init → enter_safe_state</text>
+<polyline points="530,601.0 545,601.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,624 330,658" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="658" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="681.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">watchdog_init()</text>
+<rect x="545" y="661.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="681.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">SAU CÙNG trước khi tạo task: chạy rồi không tắt được</text>
+<polyline points="530,681.0 545,681.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,704 330,738" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="738" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="761.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">uart_log("boot…") · reset_by_wdg=</text>
+<polyline points="330,784 330,818" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="818" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="841.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xTaskCreateStatic × 4</text>
+<rect x="545" y="815.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="833.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">tSafety P4 · tSensor P2 · tDecision P1 · tHmi P0</text>
+<text x="792.5" y="848.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">configUSE_TIMERS 0: không có timer task</text>
+<polyline points="530,841.0 545,841.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,864 330,898" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="180" y="898" width="300" height="44" rx="22" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="920.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">vTaskStartScheduler()</text>
+<text x="30" y="992.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">Nguồn: Firmware/Core/Src/main.c, App/Src/*.c. Chu kỳ là [DO], chưa đo trên board.</text>
+</svg>

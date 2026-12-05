@@ -4,7 +4,7 @@
 
 > **Sơ đồ Mermaid dựng từ mã nguồn** nằm ở [`docs/diagrams/`](../docs/diagrams/): [phần cứng](../docs/diagrams/hardware_block_diagram.md) · [kiến trúc phần mềm](../docs/diagrams/software_architecture.md) · [FSM điều khiển](../docs/diagrams/fsm_control_flow.md) · [FreeRTOS concurrency](../docs/diagrams/freertos_concurrency.md). Chúng mô tả **thiết kế đang có trong repo** và cần cập nhật khi code đổi. File này giữ vai trò khác: hồ sơ sơ đồ vẽ tay, ảnh lắp ráp và **bằng chứng đo kiểm trên phần cứng thật** — thứ mà sơ đồ sinh từ mã nguồn không thay thế được.
 
-**Trạng thái: mẫu tài liệu — chưa có sơ đồ được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
+**Trạng thái: đã chèn WIR-01 (đấu nối, ĐỀ XUẤT chưa đối chiếu board thật), FSM-01, FSM-02, FLW-01 và FLW-02A–D (vẽ từ mã nguồn; file `.svg` cạnh `.png` là nguồn chỉnh sửa). Các mục còn lại vẫn là mẫu, chưa được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
 
 ## 1. Cách chèn hình và quản lý phiên bản
 
@@ -98,9 +98,7 @@ Các sơ đồ phục vụ kế hoạch hiện có, không thêm tính năng. Tu
 
 ## 5. Wiring Diagram — sơ đồ đấu nối
 
-```markdown
 ![WIR-01 — Đấu nối thực tế](../Images/Schematic/wiring-diagram.png)
-```
 
 **Mục đích:** giúp người khác lắp lại đúng xe từ board/module/connector thật, không chỉ đọc được nguyên lý.
 
@@ -110,7 +108,7 @@ Các sơ đồ phục vụ kế hoạch hiện có, không thêm tính năng. Tu
 | --- | --- | --- | --- | --- | --- |
 | TODO | TODO | TODO | TODO | TODO | Chưa |
 
-Bảng pin dự kiến có trong PROJECT_PLAN và board_config; chỉ điền bảng này sau khi đối chiếu board thật. Khi đổi chân, cập nhật cả ba nơi trong cùng thay đổi.
+Hình WIR-01 vẽ từ board_config.h (đề xuất). Bảng pin dự kiến có trong PROJECT_PLAN và board_config; chỉ điền bảng này sau khi đối chiếu board thật. Khi đổi chân, cập nhật cả ba nơi trong cùng thay đổi.
 
 ## 6. Kiến trúc firmware và Task/IPC
 
@@ -118,7 +116,7 @@ Bảng pin dự kiến có trong PROJECT_PLAN và board_config; chỉ điền b�
 ![SW-01 — Kiến trúc firmware và Task/IPC](../Images/Architecture/firmware-tasks.png)
 ```
 
-**Cần thể hiện:** Core → App → Devices → MCAL → Config; năm Task tSafety/tSensor/tDecision/tLog/tBuzzer; hai mailbox range/IMU; egSafety; ownership timer/bus; nguồn sự kiện ISR. Có thể chia một hình thành hai phần “tầng phần mềm” và “luồng runtime” để tránh rối.
+**Cần thể hiện:** Core → App → Devices → MCAL → Config; bốn Task tSafety/tSensor/tDecision/tHmi; hai mailbox range/IMU; egSafety; ownership timer/bus; nguồn sự kiện ISR. Có thể chia một hình thành hai phần “tầng phần mềm” và “luồng runtime” để tránh rối.
 
 **Giải thích cần điền:** TODO — ai publish, ai peek; mẫu gồm status/timestamp gì; Task nào có quyền ghi UART; ai gọi motor_apply; callback kiểm tra safety đi qua đâu. Phân biệt mũi tên include/dependency với mũi tên dữ liệu runtime.
 
@@ -127,7 +125,7 @@ Bảng pin dự kiến có trong PROJECT_PLAN và board_config; chỉ điền b�
 | Range/IMU mailbox | sensor_manager / tSensor | TODO | Queue static dài 1, copy/peek | TODO |
 | egSafety | safety_monitor | TODO | Event group | TODO |
 | Motor output | robot_car → motor_apply | TODO | Lệnh + safety predicate | TODO |
-| UART runtime | tLog | TODO | TODO | TODO |
+| UART runtime | tHmi | TODO | TODO | TODO |
 
 Sơ đồ hiện trạng phải ghi rõ Task chỉ delay, driver còn NOT_READY; sơ đồ mục tiêu phải được gắn nhãn “đề xuất”. Không vẽ mọi đường xử lý như đã chạy thật.
 
@@ -139,9 +137,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 
 ### FSM-01 — Xe / obstacle_avoidance
 
-```markdown
 ![FSM-01 — Xe / obstacle_avoidance](../Images/FSM/fsm-car.png)
-```
 
 **Owner:** Nhân. **Module liên quan:** `robot_car, obstacle_avoidance`.
 
@@ -155,9 +151,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 
 ### FSM-02 — Safety / STOP / rearm
 
-```markdown
 ![FSM-02 — Safety / STOP / rearm](../Images/FSM/fsm-safety.png)
-```
 
 **Owner:** Nhân. **Module liên quan:** `safety_monitor`.
 
@@ -239,7 +233,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 ![FSM-07 — Buzzer](../Images/FSM/fsm-buzzer.png)
 ```
 
-**Owner:** Nhân. **Module liên quan:** `buzzer / tBuzzer`.
+**Owner:** Nhân. **Module liên quan:** `buzzer / tHmi`.
 
 **Cần thể hiện:** Thiết kế pattern SILENT/START/OBSTACLE/FAULT và các pha bật/tắt theo deadline. Nếu chỉ cần bộ phát pattern đơn giản, ghi rõ thay vì dựng FSM phức tạp.
 
@@ -269,9 +263,7 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 
 ### FLW-01 — boot và khởi tạo
 
-```markdown
 ![FLW-01 — Boot và khởi tạo FreeRTOS](../Images/Flowchart/boot-flowchart.png)
-```
 
 **Cần thể hiện:** thứ tự thực tế trong main.c: HAL/grouping, GPIO an toàn, clock, timebase/UART, App/static objects, tạo Task, start scheduler. Thể hiện nhánh init thất bại/assert và trạng thái motor trong bring-up.
 
@@ -281,23 +273,19 @@ Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã
 
 Chèn từng hình riêng để dễ đọc:
 
-```markdown
 ![FLW-02A — tSafety](../Images/Flowchart/task-safety.png)
 ![FLW-02B — tSensor](../Images/Flowchart/task-sensor.png)
 ![FLW-02C — tDecision](../Images/Flowchart/task-decision.png)
-![FLW-02D — tLog](../Images/Flowchart/task-log.png)
-![FLW-02E — tBuzzer](../Images/Flowchart/task-buzzer.png)
-```
+![FLW-02D — tHmi (log UART + buzzer)](../Images/Flowchart/task-hmi.png)
 
 | Task / owner | Nội dung cần vẽ | Giải thích cần điền |
 | --- | --- | --- |
 | tSafety / Nhân | Input STOP + chất lượng mẫu → kiểm tra/latch fault → inhibit/rearm theo thiết kế → chờ lượt kế | TODO — ưu tiên lỗi, deadline đáp ứng và cơ chế shutdown |
 | tSensor / Nhân | Kiểm tra deadline riêng từng sensor → transaction/capture → status/timestamp → overwrite mailbox → chờ | TODO — tần suất khác nhau, timeout và tránh một sensor chặn sensor còn lại |
 | tDecision / Nhân | Peek mẫu → kiểm tra điều kiện → FSM → motor_apply → chờ lượt kế | TODO — deadline state; kiểm tra safety tại output boundary |
-| tLog / Nhân | Lấy snapshot → tạo bản ghi giới hạn → UART timeout → chờ | TODO — một writer, giới hạn dữ liệu và cách xử lý log không gửi được |
-| tBuzzer / Nhân | Đọc sự kiện/pattern → xét deadline pha → cập nhật output → chờ | TODO — ưu tiên pattern và bảo đảm nhường CPU |
+| tHmi / Nhân | buzzer_update → snapshot → log UART có giới hạn (busy-wait, tối đa 20 ms/lần) → chờ | Đã vẽ (FLW-02D); độ trễ do UART kẹt chưa đo |
 
-Các hàng mô tả **luồng mục tiêu cần tự triển khai**; source Task hiện tại chỉ delay. Nhánh “chờ lượt kế” không đồng nghĩa chặn cả thời gian TURN hoặc beep dài.
+Hình vẽ theo source hiện tại (4 Task); chu kỳ là `[DO]`. Nhánh “chờ lượt kế” không đồng nghĩa chặn cả thời gian TURN hoặc beep dài.
 
 ## 9. Sequence Diagram — thứ tự tương tác giữa các khối
 
