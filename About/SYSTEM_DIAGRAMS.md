@@ -100,6 +100,10 @@ Các sơ đồ phục vụ kế hoạch hiện có, không thêm tính năng. Tu
 
 ![WIR-01 — Đấu nối thực tế](../Images/Schematic/wiring-diagram.png)
 
+![WIR-02 — Đấu dây bằng ảnh linh kiện thật](../Images/Schematic/wiring-photo.png)
+
+WIR-02 dùng ảnh module thật (đã tách nền), dây kết thúc tại toạ độ chân đo trên ảnh; bản tương tác (lọc theo net, bảng bước, bảng độ tin cậy) ở [wiring-photo.html](../Images/Schematic/wiring-photo.html), mở offline được. Các mục ghi "chưa có ảnh" (ST-Link, giắc DC, công tắc) và "Chưa kiểm chứng" trong file đó chưa được đo trên board.
+
 **Mục đích:** giúp người khác lắp lại đúng xe từ board/module/connector thật, không chỉ đọc được nguyên lý.
 
 **Giải thích cần điền:** TODO — tên đầu nối, số chân, màu dây nếu sử dụng, chiều nhìn connector, cực nguồn, vị trí sensor/motor. Ảnh breadboard hoặc ảnh dây cần có nhãn, không để người đọc đoán.
