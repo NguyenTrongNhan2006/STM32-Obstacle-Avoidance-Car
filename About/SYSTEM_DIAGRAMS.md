@@ -4,12 +4,12 @@
 
 > **Sơ đồ Mermaid dựng từ mã nguồn** nằm ở [`docs/diagrams/`](../docs/diagrams/): [phần cứng](../docs/diagrams/hardware_block_diagram.md) · [kiến trúc phần mềm](../docs/diagrams/software_architecture.md) · [FSM điều khiển](../docs/diagrams/fsm_control_flow.md) · [FreeRTOS concurrency](../docs/diagrams/freertos_concurrency.md). Chúng mô tả **thiết kế đang có trong repo** và cần cập nhật khi code đổi. File này giữ vai trò khác: hồ sơ sơ đồ vẽ tay, ảnh lắp ráp và **bằng chứng đo kiểm trên phần cứng thật** — thứ mà sơ đồ sinh từ mã nguồn không thay thế được.
 
-**Trạng thái: đã chèn WIR-01 (đấu nối, ĐỀ XUẤT chưa đối chiếu board thật), FSM-01, FSM-02, FLW-01 và FLW-02A–D (vẽ từ mã nguồn; file `.svg` cạnh `.png` là nguồn chỉnh sửa). Các mục còn lại vẫn là mẫu, chưa được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
+**Trạng thái: đã chèn WIR-01 (đấu nối, ĐỀ XUẤT chưa đối chiếu board thật), WIR-02 (đấu dây bằng ảnh linh kiện thật, chưa đối chiếu board thật), FSM-01, FSM-02, FLW-01 và FLW-02A–D (vẽ từ mã nguồn; file `.svg` cạnh `.png` là nguồn chỉnh sửa). Các mục còn lại vẫn là mẫu, chưa được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
 
 ## 1. Cách chèn hình và quản lý phiên bản
 
 1. Tạo các thư mục cần dùng trong `Images/` ở gốc repo: `Architecture/`, `Schematic/`, `FSM/`, `Flowchart/`, `Sequence/`, `Timing/`.
-2. Vẽ sơ đồ bằng công cụ hai bạn đang dùng. Lưu cả file nguồn chỉnh sửa được và bản xuất PNG/SVG/PDF; ưu tiên PNG/SVG để xem trực tiếp trong Markdown.
+2. Vẽ sơ đồ bằng công cụ Nhân đang dùng. Lưu cả file nguồn chỉnh sửa được và bản xuất PNG/SVG/PDF; ưu tiên PNG/SVG để xem trực tiếp trong Markdown.
 3. Upload ảnh vào đúng thư mục. Tên file dùng chữ thường, không dấu, dấu gạch ngang; giữ đúng chữ hoa/thường của tên thư mục.
 4. Copy dòng chèn ảnh trong khung Markdown của từng mục ra **ngoài khung code**, đặt ngay dưới tiêu đề mục đó. Chỉ làm sau khi ảnh đã tồn tại.
 5. Điền phần giải thích và người review dưới hình, rồi cập nhật bảng trạng thái ở mục 2.
@@ -137,7 +137,7 @@ Sơ đồ hiện trạng phải ghi rõ Task chỉ delay, driver còn NOT_READY;
 
 FSM mô tả **state và điều kiện chuyển state**; Flowchart mô tả **trình tự xử lý trong một lần thực thi**. Mỗi mũi tên FSM nên ghi `event [guard] / action`, kèm timeout nếu có. Không gọi mọi enum/pattern là state của một FSM độc lập.
 
-Các FSM dưới đây là chỗ để hai bạn thiết kế. Riêng CAR_* đã có enum trong header; các state nội bộ của driver còn để TODO, chưa yêu cầu thêm vào code.
+Các FSM dưới đây là chỗ để Nhân thiết kế. Riêng CAR_* đã có enum trong header; các state nội bộ của driver còn để TODO, chưa yêu cầu thêm vào code.
 
 ### FSM-01 — Xe / obstacle_avoidance
 

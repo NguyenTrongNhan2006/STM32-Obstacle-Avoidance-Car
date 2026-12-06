@@ -40,7 +40,7 @@ Hai động cơ DC trong bản đầu **không đọc encoder**: PWM là điều
 
 ### Danh sách mua để lắp bản xe đầu — 25/09/2026
 
-Danh sách này là **lựa chọn thiết kế**, không xác nhận hai bạn đã sở hữu hay đã đặt hàng. Kiểm kê đồ đang có trước khi mua; giá dưới đây chỉ là tham khảo tại ngày ghi, không gồm vận chuyển. Không đưa cảm biến trái/phải, encoder, servo, wireless hay pin 18650 vào bản đầu.
+Danh sách này là **lựa chọn thiết kế**, không xác nhận Nhân đã sở hữu hay đã đặt hàng. Kiểm kê đồ đang có trước khi mua; giá dưới đây chỉ là tham khảo tại ngày ghi, không gồm vận chuyển. Không đưa cảm biến trái/phải, encoder, servo, wireless hay pin 18650 vào bản đầu.
 
 | Số lượng | Linh kiện chốt / quy cách mua | Mục đích và điều kiện kiểm tra |
 | --- | --- | --- |

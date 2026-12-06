@@ -15,7 +15,7 @@ Giả định lập kế hoạch: **8–10 giờ/tuần** (chưa được xác n
 | Tuần 3 | Kiểm tra 5 Task, static RAM/stack, bắt đầu PWM zero-duty; i2C1, identity MPU6050, log signed raw | Waveform PWM trên bench, bus không treo khi lỗi |
 | Tuần 4 | TIM2 capture, EXTI/button và debounce; hC-SR04 request/read/timeout, thử khoảng cách chuẩn | Echo có timeout/rollover; STOP event không mất |
 | Tuần 5 | Driver motor trên giá đỡ, FSM bằng dữ liệu giả, LED; mPU bias/hướng trục/tilt, mailbox và sensor_manager | Contract test: NOT_READY/TIMEOUT/STALE không thành mẫu tốt |
-| Tuần 6 | Nối tDecision/tSafety; fault latch và rearm; nối tSensor/tLog/tBuzzer, nhiều tốc độ sampling | Ghép bench; chứng minh đường inhibit trước khi xe chạy |
+| Tuần 6 | Nối tDecision/tSafety; fault latch và rearm; nối tSensor/tHmi (log + buzzer), nhiều tốc độ sampling | Ghép bench; chứng minh đường inhibit trước khi xe chạy |
 | Tuần 7 | Xe né cơ bản tốc độ thấp, đo STOP/quãng dừng; kiểm tra range/tilt/nhiễu motor, fault injection và log | **MVP gate**: đủ chức năng cơ bản, không lỗi STOP nghiêm trọng |
 | Tuần 8 | Nếu MVP đạt: TURN có feedback góc tương đối; hiệu chuẩn gyro, angle estimate ngắn, CSV/plot UART | So sánh góc mục tiêu/thực tế; có timeout và fallback STOP |
 | Tuần 9 | Đo độ lặp lại lượt quay, tuning ngưỡng bằng dữ liệu; đo drift/false alarm/overhead log, hoàn thiện đồ thị | **Go/no-go**: giữ cải thiện có bằng chứng; bỏ phần chưa ổn |

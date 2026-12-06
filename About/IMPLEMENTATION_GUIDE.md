@@ -89,7 +89,7 @@ Việc bật I2C/TIM thật cần thêm HAL module hoặc cách triển khai ngo
 
 Chỉ dùng cấp phát static; không thêm heap implementation, libc formatting hoặc HAL busy delay. Queue dài 1 giữ mẫu mới nhất theo bản copy, không trỏ vào stack của producer. Không tự đổi sample enum/đơn vị giữa hai nhánh.
 
-Đo high-water mark của từng Task khi test lỗi, cộng call depth ISR/MSP và log. Stack overflow hook là chốt chẩn đoán cuối cùng, không thay cho việc đo. Timer callback không được block; UART runtime chỉ có tLog ghi.
+Đo high-water mark của từng Task khi test lỗi, cộng call depth ISR/MSP và log. Stack overflow hook là chốt chẩn đoán cuối cùng, không thay cho việc đo. Không có timer task (`configUSE_TIMERS 0`); UART runtime chỉ có tHmi ghi.
 
 ## 8. Review và tích hợp
 
