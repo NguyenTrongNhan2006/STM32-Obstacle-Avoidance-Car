@@ -29,7 +29,7 @@ node tools/diagrams/render_png.js Images/Schematic/wiring-diagram.svg Images/FSM
 
 ## Sơ đồ ảnh thật (WIR-02)
 
-Ảnh gốc nằm trong `photo/photos/` (ảnh shop, giữ nguyên watermark). Trung gian ghi vào `photo/build/` (bị `.gitignore`).
+Ảnh gốc nằm trong `photo/photos/` (gồm `oled_ssd1306_spi.png`, mục `oled` trong `cutout.py`, xoay 180°) (ảnh shop, giữ nguyên watermark). Trung gian ghi vào `photo/build/` (bị `.gitignore`).
 
 | Bước | Script | Việc làm |
 |---|---|---|

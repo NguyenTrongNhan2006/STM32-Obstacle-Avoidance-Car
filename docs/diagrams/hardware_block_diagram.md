@@ -36,6 +36,10 @@ flowchart LR
             PB10["PB10<br/>Output PP"]
             PB11["PB11<br/>Output PP"]
             PB12["PB12<br/>Output PP"]
+            PB13["PB13 · SPI2_SCK<br/>AF PP"]
+            PB14["PB14<br/>Output PP (OLED DC)"]
+            PB15["PB15 · SPI2_MOSI<br/>AF PP"]
+            PB9["PB9<br/>Output PP (OLED RES)"]
         end
         subgraph PC["Port C"]
             PC13["PC13<br/>Output PP · max 3 mA"]
@@ -48,6 +52,7 @@ flowchart LR
     IMU["MPU6050<br/>addr 0x68"]
     BTN["Nút bấm<br/>nối xuống GND"]
     BUZ["Buzzer active<br/>qua tầng transistor"]
+    OLED["OLED SSD1306 128x64<br/>SPI, CS nối GND"]
     LED["LED onboard<br/>active LOW"]
     UART["USB-TTL<br/>115200 8N1"]
     SWD["ST-Link V2"]
@@ -73,6 +78,10 @@ flowchart LR
 
     BTN --> PA8
     PB12 --> BUZ
+    PB13 -->|"SCK"| OLED
+    PB15 -->|"MOSI"| OLED
+    PB14 -->|"DC"| OLED
+    PB9 -->|"RES"| OLED
     PC13 --> LED
     PA9 -->|"TX"| UART
     UART -->|"RX"| PA10
@@ -127,6 +136,10 @@ flowchart LR
 | `PB10` | `MOTOR_BIN1_PIN` | Hướng motor phải | Output Push-Pull | ✅ init LOW |
 | `PB11` | `MOTOR_BIN2_PIN` | Hướng motor phải | Output Push-Pull | ✅ init LOW |
 | `PB12` | `BUZZER_PIN` | Buzzer active | Output Push-Pull | ✅ init LOW |
+| `PB13` | `OLED_SCK_PIN` | `SPI2_SCK` | AF Push-Pull | chưa thử panel thật |
+| `PB15` | `OLED_MOSI_PIN` | `SPI2_MOSI` (chân "SDA" của module) | AF Push-Pull | chưa thử panel thật |
+| `PB14` | `OLED_DC_PIN` | OLED DC | Output Push-Pull | chưa thử panel thật |
+| `PB9` | `OLED_RES_PIN` | OLED RES | Output Push-Pull | chưa thử panel thật |
 | `PC13` | `STATUS_LED_PIN` | LED trạng thái, active LOW | Output Push-Pull, Low speed | ✅ init tắt |
 
 **Không có cảm biến IR trái/phải** trong phạm vi ba tháng — xem `CLAUDE.md`.

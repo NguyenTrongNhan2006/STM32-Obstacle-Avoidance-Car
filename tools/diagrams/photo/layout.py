@@ -17,6 +17,7 @@ P = {
     "cp2102":   (1250, 585, 0, 60, 0.80, False, 447, 370),
     "button":   (1172, 925, 80, 40, 0.45, False, 300, 290),
     "buzzer":   (1420, 900, 60, 60, 0.55, False, 387, 360),
+    "oled":     (1450, 45, 105, 100, 0.45, 180, 390, 390),
     "buck":     (1250, 1250, 0, 0, 0.30, False, 894, 471),
     "battery":  (1540, 1470, 20, 20, 0.55, False, 420, 400),
     "motorB":   (420, 1430, 0, 0, 0.55, False, 487, 410),
@@ -25,13 +26,15 @@ P = {
 IMGKEY = {"motorA": "motor", "motorB": "motor"}
 for _k, (_x0, _y0, _cx, _cy, _s, _rot, _cw, _ch) in P.items():
     _im = IM[IMGKEY.get(_k, _k)]
-    _ew, _eh = (round(_ch * _s), round(_cw * _s)) if _rot else (round(_cw * _s), round(_ch * _s))
+    _ew, _eh = (round(_ch * _s), round(_cw * _s)) if (_rot and _rot != 180) else (round(_cw * _s), round(_ch * _s))
     assert abs(_im["w"] - _ew) <= 1 and abs(_im["h"] - _eh) <= 1, (_k, _im["w"], _im["h"], _ew, _eh)
 
 def pt(comp, ox, oy):
     x0, y0, cx, cy, s, rot, cw, ch = P[comp]
     x, y = ox - cx, oy - cy
-    if rot:                       # 90 deg clockwise: (x,y) -> (ch-1-y, x)
+    if rot == 180:                # (x,y) -> (cw-1-x, ch-1-y)
+        x, y = (cw - 1 - x), (ch - 1 - y)
+    elif rot:                     # 90 deg clockwise: (x,y) -> (ch-1-y, x)
         x, y = (ch - 1 - y), x
     return (round(x0 + x * s, 1), round(y0 + y * s, 1))
 
@@ -53,6 +56,7 @@ for n, (x, y) in {"DTR": (73, 93), "RXD": (62, 108), "TXD": (52, 122), "+5V": (4
 PIN["bat.plug"] = pt("battery", 265, 404)
 for m in ("motorA", "motorB"):
     PIN[m + ".1"] = pt(m, 62, 325); PIN[m + ".2"] = pt(m, 93, 321)
+for n, x in {"GND": 202.5, "VDD": 237, "SCK": 270, "SDA": 304, "RES": 339, "DC": 372.5, "CS": 409}.items(): PIN["oled." + n] = pt("oled", x, 127)
 PIN["btn.1"] = pt("button", 110, 318); PIN["btn.2"] = pt("button", 350, 318)
 
 # ---------- blocks without photos
@@ -85,6 +89,10 @@ NETS = {
  "ECHO": ("PA0 ← Echo ≈3.3 V (sau chia áp)", "#e879f9", "Cảm biến"),
  "SCL":  ("PB6 ↔ SCL (I2C1)", "#2dd4bf", "Cảm biến"),
  "SDA":  ("PB7 ↔ SDA (I2C1)", "#5eead4", "Cảm biến"),
+ "OSCK": ("PB13 → SCK OLED (SPI2_SCK)", "#8b5cf6", "OLED"),
+ "OMOSI":("PB15 → SDA OLED (SPI2_MOSI)", "#06b6d4", "OLED"),
+ "ODC":  ("PB14 → DC OLED", "#d4a373", "OLED"),
+ "ORES": ("PB9 → RES OLED", "#4ade80", "OLED"),
  "BTN":  ("PA8 ← nút (kéo lên nội)", "#fbbf24", "HMI"),
  "BUZ":  ("PB12 → I/O buzzer", "#fb7185", "HMI"),
  "TX":   ("PA9 TX → RXD CP2102", "#93c5fd", "Debug"),
@@ -150,6 +158,15 @@ w("GND", 33, "btn.2", (X("btn.2"), 1165), badge=0)
 w("GND", 33, (BUS_GND, 1165), (1640, 1165), (1640, Y("bz.GND")), "bz.GND", badge=None)
 w("BUZ", 36, "bp.B12", (1660, Y("bp.B12")), (1660, Y("bz.IO")), "bz.IO", badge=0)
 w("3V3", 34, (BUS_3V3, 1150), (1620, 1150), (1620, Y("bz.VCC")), "bz.VCC", badge=0)
+# ---- OLED SSD1306 (SPI2). Lanes nam duoi hang chan (OLED xoay 180 do), thu tu lane chon de giam cat day.
+LG_, LV_, L_SCK, L_SDA, L_DC, L_CS, L_RES = 228, 238, 248, 258, 268, 278, 288
+w("GND", 43, (1640, 1165), (1745, 1165), (1745, LG_), (X("oled.GND"), LG_), "oled.GND", badge=2)
+w("3V3", 44, (1620, 1150), (1730, 1150), (1730, LV_), (X("oled.VDD"), LV_), "oled.VDD", badge=1)
+w("OSCK", 45, "bp.B13", (1705, Y("bp.B13")), (1705, L_SCK), (X("oled.SCK"), L_SCK), "oled.SCK", badge=0)
+w("OMOSI", 46, "bp.B15", (1675, Y("bp.B15")), (1675, L_SDA), (X("oled.SDA"), L_SDA), "oled.SDA", badge=0)
+w("ODC", 47, "bp.B14", (1690, Y("bp.B14")), (1690, L_DC), (X("oled.DC"), L_DC), "oled.DC", badge=0)
+w("ORES", 48, "bp.B9", (1208, Y("bp.B9")), (1208, L_RES), (X("oled.RES"), L_RES), "oled.RES", badge=1)
+w("GND", 49, (BUS_GND, L_CS), (X("oled.CS"), L_CS), "oled.CS", badge=0)
 # ---- UART / SWD
 w("RX", 37, "cp.TXD", (1205, Y("cp.TXD")), (1205, Y("bp.A10")), "bp.A10", badge=0)
 w("TX", 38, "bp.A9", (1222, Y("bp.A9")), (1222, Y("cp.RXD")), "cp.RXD", badge=0)
@@ -163,7 +180,8 @@ DOTS = [("GND", (BUS_GND, Y("bp.G"))), ("GND", (BUS_GND, 160)), ("GND", (BUS_GND
         ("GND", (BUS_GND, 965)), ("GND", (BUS_GND, 1165)), ("GND", (X("btn.2"), 1165)), ("GND", (BUS_GND, 775)),
         ("GND", (J[0], 342)), ("ECHO", J),
         ("3V3", (BUS_3V3, Y("gy.VCC"))), ("3V3", (BUS_3V3, 1150)), ("STBY", (LANE_STBY, 965)),
-        ("5V", (1765, Y("bp.5V"))), ("VBAT", (1215, 1362))]
+        ("5V", (1765, Y("bp.5V"))), ("VBAT", (1215, 1362)),
+        ("GND", (1640, 1165)), ("3V3", (1620, 1150)), ("GND", (BUS_GND, L_CS))]
 NC = ["st.3V3", "cp.+5V", "cp.3V3", "cp.DTR", "gy.XDA", "gy.XCL", "gy.AD0", "gy.INT", "buck.OUT-", "tb.GNDc", "tb.GNDp"]
 RES = [("R1 10k", (380, Y("bp.A0")), "h", "ECHO"), ("R2 20k", (J[0], 362), "v", "ECHO"), ("10k", (1107, 965), "h", "STBY")]
 
@@ -222,9 +240,9 @@ def build(standalone_imgs=True):
     # component cards + photos
     CAP = {"bluepill": "STM32F103C8T6 Blue Pill", "hcsr04": "HC-SR04", "gy521": "GY-521 (MPU6050)", "tb6612": "TB6612FNG (xoay 90°)",
            "cp2102": "CP2102 USB-UART", "button": "Nút nhấn", "buzzer": "Buzzer (kích mức THẤP)",
-           "buck": "Buck-boost XL6009E1 (DSN6000AUD)", "battery": "Hộp pin 4×AA (giắc DC)", "motorA": "Motor vàng TT — TRÁI (A)", "motorB": "Motor vàng TT — PHẢI (B)"}
-    CAPPOS = {"bluepill": "none", "hcsr04": "top", "tb6612": "right", "buck": "top", "battery": "top", "gy521": "right", "cp2102": "right",
-              "button": "right", "buzzer": "bottomright"}
+           "buck": "Buck-boost XL6009E1 (DSN6000AUD)", "oled": "OLED 0.96\" SSD1306 SPI", "battery": "Hộp pin 4×AA (giắc DC)", "motorA": "Motor vàng TT — TRÁI (A)", "motorB": "Motor vàng TT — PHẢI (B)"}
+    CAPPOS = {"bluepill": "none", "hcsr04": "top", "tb6612": "right", "buck": "top", "battery": "top", "gy521": "right", "cp2102": "topright",
+              "button": "right", "buzzer": "bottomright", "oled": "left"}
     for k, (x0, y0, *_r) in P.items():
         im = IM[IMGKEY.get(k, k)]
         o.append(f'<rect x="{x0-6}" y="{y0-6}" width="{im["w"]+12}" height="{im["h"]+12}" rx="10" fill="#e9ecf1" stroke="#3a4152"/>')
@@ -234,7 +252,8 @@ def build(standalone_imgs=True):
         elif pos == "right": tx, ty, anc = x0 + im["w"] + 14, y0 + 16, "start"
         elif pos == "left": tx, ty, anc = x0 - 14, y0 + 16, "end"
         elif pos == "none": continue
-        elif pos == "bottomright": tx, ty, anc = x0 + im["w"] - 8, y0 + im["h"] + 26, "end"
+        elif pos == "topright": tx, ty, anc = 1490, y0 - 6, "start"
+        elif pos == "bottomright": tx, ty, anc = x0 + im["w"] - 30, y0 + im["h"] + 26, "end"
         else: tx, ty, anc = x0 + im["w"] / 2, y0 + im["h"] + 26, "middle"
         o.append(f'<text x="{tx}" y="{ty}" fill="#e6e9ef" font-size="15" font-weight="700" text-anchor="{anc}">{esc(CAP[k])}</text>')
     # blocks without photo
@@ -300,7 +319,8 @@ def build(standalone_imgs=True):
     o.append(f'<text x="1275" y="1441" fill="#f59e0b" font-size="12">Chỉnh OUT = 5.0 V bằng đồng hồ TRƯỚC khi nối tải</text>')
     o.append(f'<text x="1321" y="962" fill="#f59e0b" font-size="10">chân không</text><text x="1321" y="975" fill="#f59e0b" font-size="10">thấy trong ảnh</text>')
     o.append(f'<text x="700" y="520" fill="#e6e9ef" font-size="15" font-weight="700" text-anchor="end">STM32F103C8T6</text><text x="700" y="539" fill="#e6e9ef" font-size="15" font-weight="700" text-anchor="end">Blue Pill</text>')
-    o.append(f'<text x="1300" y="820" fill="#f59e0b" font-size="11">RXD/TXD: đọc nhãn trên board thật</text>')
+    o.append(f'<text x="1498" y="622" fill="#b45309" font-size="11">RXD/TXD: đọc nhãn</text><text x="1498" y="635" fill="#b45309" font-size="11">trên board thật</text>')
+    o.append(f'<text x="1436" y="136" fill="#f59e0b" font-size="11" text-anchor="end">CS: nối GND (chưa kiểm chứng</text><text x="1436" y="149" fill="#f59e0b" font-size="11" text-anchor="end">module có tự nối GND không)</text>')
     o.append("</svg>")
     return "\n".join(o)
 

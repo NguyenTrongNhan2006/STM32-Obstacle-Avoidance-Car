@@ -18,6 +18,7 @@ RISKS = [
  ("R8", "STBY cần điện trở kéo xuống 10k: khi MCU reset hoặc đang nạp, GPIO ở trạng thái input thả nổi → motor phải ở standby. Giá trị 10k là giả định.", S),
  ("R9", "Ảnh không thấy chân nút nhấn. Nút 4 chân có 2 cặp chân nối sẵn với nhau → dùng 2 chân CHÉO nhau và kiểm bằng đồng hồ.", S),
  ("R10", "Nối đất hình sao: dòng motor đi từ GND của TB6612 thẳng về S, không đi chung dây GND logic của Blue Pill.", "Thiết kế"),
+ ("R11", "OLED SSD1306 là module SPI (chữ in trên màn: 128 x 64 SPI), chân SDA ở đây là MOSI chứ không phải I2C. Chân CS chưa rõ module có tự nối GND không → nối ra GND. Dải điện áp VDD của module không có trong ảnh → cấp 3V3. Chưa chạy chuỗi khởi tạo trên màn thật.", U),
 ]
 
 STEPS = [
@@ -65,7 +66,14 @@ STEPS = [
  (40, "Debug", "ST-Link GND", "SWD GND", "GND", "Chưa có ảnh ST-Link: đọc nhãn trên vỏ."),
  (41, "Debug", "ST-Link SWCLK", "SWD DCLK (PA14)", "SWCLK", ""),
  (42, "Debug", "ST-Link SWDIO", "SWD DIO (PA13)", "SWDIO", "Chân 3.3V để trống (R4)."),
- (43, "Đo", "Kiểm tra cuối", "Bánh nhấc khỏi mặt đất, bật công tắc", "—", "Motor đứng yên tới khi firmware cho chạy; nhấn nút → dừng."),
+ (43, "OLED", "Bus GND (nhánh buzzer)", "OLED GND", "GND", "Chân GND nằm ngoài cùng bên phải khi ảnh xoay 180°."),
+ (44, "OLED", "Bus 3V3 (nhánh buzzer)", "OLED VDD", "3V3", "Cấp 3V3; dải điện áp module chưa kiểm chứng (R11)."),
+ (45, "OLED", "PB13 (SPI2_SCK)", "OLED SCK", "OSCK", "SPI mode 0, 4.5 MHz [DO]."),
+ (46, "OLED", "PB15 (SPI2_MOSI)", "OLED SDA", "OMOSI", "SDA trên module SPI là MOSI (dữ liệu), không phải I2C."),
+ (47, "OLED", "PB14", "OLED DC", "ODC", "DC thấp = lệnh, cao = dữ liệu hiển thị."),
+ (48, "OLED", "PB9", "OLED RES", "ORES", "Firmware kéo RES thấp 10 ms rồi nhả khi khởi tạo [DO]."),
+ (49, "OLED", "Bus GND", "OLED CS", "GND", "CS nối GND; firmware không có chân CS."),
+ (50, "Đo", "Kiểm tra cuối", "Bánh nhấc khỏi mặt đất, bật công tắc", "—", "Motor đứng yên tới khi firmware cho chạy; nhấn nút → dừng. OLED sáng chỉ cho biết HMI hoạt động, không chứng minh safety."),
 ]
 
 STM32 = [
@@ -74,7 +82,8 @@ STM32 = [
  ("Chân FT (chịu 5 V)", "Tín hiệu duy nhất cao hơn 3.3 V là Echo 5 V. PA0 không phải FT → cầu chia. Các tín hiệu khác đều 3.3 V.", F, "Datasheet STM32F103x8, bảng pin"),
  ("PC13–PC15", "Chỉ sink dòng nhỏ, ≤ 2 MHz, không dùng làm nguồn dòng. PC13 chỉ lái LED onboard (sink); PC14/PC15 không dùng.", F, "Datasheet, ghi chú bảng pin"),
  ("PA11 / PA12", "Trên Blue Pill nối với cổng micro-USB (D−/D+). Dự án không dùng → để trống.", S, "Sơ đồ Blue Pill phổ biến; board này chưa có schematic"),
- ("AF của PWM / ngoại vi", "TIM3_CH1 = PA6, TIM3_CH2 = PA7 (không remap); TIM2_CH1 = PA0 (input capture Echo); I2C1 = PB6/PB7; USART1 = PA9/PA10.", F, "Datasheet AF mặc định + board_config.h"),
+ ("AF của PWM / ngoại vi", "TIM3_CH1 = PA6, TIM3_CH2 = PA7 (không remap); TIM2_CH1 = PA0 (input capture Echo); I2C1 = PB6/PB7; USART1 = PA9/PA10; SPI2 = PB13 (SCK) / PB15 (MOSI), không remap.", F, "Datasheet AF mặc định + board_config.h"),
+ ("OLED qua SPI2", "PB14 (cũng là MISO của SPI2, không dùng) làm DC; PB9 làm RES; PB12 là NSS của SPI2 nhưng dự án dùng NSS mềm và PB12 là buzzer → SPI2 không chạm PB12. SPI2 nằm trên APB1 (36 MHz), /8 = 4.5 MHz.", F, "board_config.h, spi_oled.c, main.c (APB1 = HCLK/2)"),
  ("Trig 3.3 V", "HC-SR04 cấp 5 V nhận Trig 3.3 V: thường chạy nhưng chưa đo với module này.", U, "measurement/hcsr04.md"),
 ]
 
@@ -83,13 +92,15 @@ SAFETY = [
  ("Init firmware", "gpio.c ghi STBY = RESET trước khi cấu hình output.", F, "gpio.c"),
  ("Dừng khẩn", "Đường khẩn cấp chỉ kéo STBY xuống thấp. Thời gian STOP→STBY: chưa đo.", U, "measurement/safety_latency.md"),
  ("Nút nhấn", "PA8 kéo lên nội, tích cực mức thấp, EXTI8, priority 5.", F, "board_config.h, main.c"),
+ ("OLED lỗi / không cắm", "Lỗi SPI OLED chỉ tăng bộ đếm lỗi trong ssd1306 và thử khởi tạo lại sau 1 s; không đi vào safety, FSM hay motor. Khoảng thời gian tHmi bị giữ mỗi nhịp khi OLED lỗi chưa đo.", S, "Code + host test test_ssd1306; chưa chạy trên board"),
  ("Buzzer khi reset", "PB12 thả nổi: module kích mức thấp có thể kêu hoặc không. Sau init (code hiện tại) buzzer kêu liên tục (R1).", U, "buzzer.c + ảnh PCB"),
  ("Mất 5 V logic, VBAT vẫn còn", "Hành vi của TB6612 khi mất VCC nhưng VM vẫn còn: chưa kiểm chứng. Tắt công tắc chính ngắt cả hai.", U, "Cần đọc datasheet TB6612FNG + đo"),
  ("Thử lần đầu", "Nhấc bánh khỏi mặt đất, cắm VM (bước 27) sau cùng, tay sẵn trên công tắc.", "Quy trình", "—"),
 ]
 
 CONF = [
- (F, "Chân firmware (PA6/PA7/PB0/PB1/PB10/PB11/PB5/PA0/PA1/PB6/PB7/PA8/PB12/PA9/PA10)", "Config/board_config.h"),
+ (F, "Chân firmware (PA6/PA7/PB0/PB1/PB10/PB11/PB5/PA0/PA1/PB6/PB7/PA8/PB12/PA9/PA10/PB13/PB14/PB15/PB9)", "Config/board_config.h"),
+ (F, "Màn hình là SSD1306 128 x 64 giao tiếp SPI; nhãn chân GND VDD SCK SDA RES DC CS", "chữ in trên màn và PCB trong ảnh"),
  (F, "Toạ độ chân trên mỗi ảnh: đo pixel bằng lưới, dây kết thúc tại toạ độ đó", "ảnh gốc + grid.py"),
  (F, "Nhãn chân TB6612 / GY-521 / HC-SR04 / CP2102 / buzzer", "chữ in trên PCB trong ảnh"),
  (F, "Buzzer kích mức thấp (低电平触发)", "chữ in trên PCB buzzer"),
@@ -101,9 +112,11 @@ CONF = [
  (S, "Dùng 2 chân chéo của nút 4 chân", "cấu tạo nút tact phổ biến"),
  (S, "PA11/PA12 nối USB trên Blue Pill", "board phổ biến"),
  (A, "VBAT 4.8–6.4 V theo loại cell", "chưa đo"),
+ (A, "OLED: chuỗi khởi tạo chuẩn, SPI mode 0 4.5 MHz, VDD 3V3 chạy được", "chưa chạy trên màn thật"),
  (A, "R1 10k / R2 20k, STBY kéo xuống 10k", "giá trị thiết kế"),
  (A, "Motor TT chạy 3–6 V; motor trái = A, phải = B; chiều quay", "chưa đo"),
  (U, "Giắc DC, công tắc, cực tính; pinout ST-Link", "chưa có ảnh"),
+ (U, "Chân CS của module OLED có tự nối GND không", "ảnh không cho biết"),
  (U, "Hướng RXD/TXD của CP2102 trên board thật", "ảnh nghiêng, chữ nhỏ"),
  (U, "Trig 3.3 V đủ ngưỡng cho HC-SR04", "chưa đo"),
  (U, "GY-521 AD0 có điện trở kéo xuống → địa chỉ 0x68", "chưa đo bằng I2C scan"),
@@ -113,7 +126,7 @@ CONF = [
 PHOTOS = [
  ("Blue Pill", "bluepill_pinout.png (ảnh pinout Nhân gửi)"), ("HC-SR04", "hcsr04.jpg"), ("GY-521", "gy521.jpg"), ("TB6612FNG", "tb6612.webp — board bên phải, xoay 90°"),
  ("Hộp pin 4×AA", "battery_4xAA.jpg"), ("Buzzer MH-FMD", "buzzer_mhfmd.jpg"), ("Nút nhấn", "button.jpg"), ("CP2102", "cp2102.jpg"),
- ("Motor vàng TT", "motor_tt.jpg (tag HSHOP giữ nguyên)"), ("Buck-boost XL6009E1", "buck_xl6009.jpg"),
+ ("OLED 0.96\" SSD1306 SPI", "oled_ssd1306_spi.png (xoay 180° cho hàng chân quay xuống)"), ("Motor vàng TT", "motor_tt.jpg (tag HSHOP giữ nguyên)"), ("Buck-boost XL6009E1", "buck_xl6009.jpg"),
  ("ST-Link V2, giắc DC cái, công tắc, điện trở", "chưa có ảnh → khối nét đứt"),
 ]
 

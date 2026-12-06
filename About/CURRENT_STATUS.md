@@ -16,7 +16,8 @@
   - Echo capture tách thành logic thuần (`echo_capture.c`): cạnh xuống không kèm cạnh lên bị loại, tràn counter = timeout. `ultrasonic_pulse_to_mm` có biên 20/4000 mm và saturate chống tràn uint32.
   - FSM nhận input tường minh (`avoidance_input_t`), không gọi safety/RTOS; hệ số 131 LSB/dps có một nguồn (`mpu6050_scale.h`). Timeout quay = lần thử thất bại (STOP, tiêu ngân sách retry); mất IMU khi đang quay → FAULT (không còn nhánh quay open-loop). Test `fsm`.
   - Lọc range bất đối xứng (`range_filter.c`): "gần" nhận ngay, "thoáng" cần `RANGE_FILTER_CONFIRM_SAMPLES` = 3 mẫu OK liên tiếp `[DO]`. Test `range_filter`.
-- Build trên máy (log `tools/flash.bat` của tác giả, GCC 14.2.1) và container Linux: Release FLASH 23840 B (36,38%), Debug FLASH 28232 B (43,08%), RAM tĩnh 7112 B (34,73%) sau khi gộp tHmi và tắt timer task (trước đó 9008 B) — số linker, không phải RAM đo lúc chạy. `tools/check_constraints.sh` qua. Đã nạp thử qua OpenOCD, `Verified OK` (chỉ chứng minh nạp flash thành công).
+- OLED SSD1306 128x64 qua SPI2 (PB13 SCK, PB15 MOSI, PB14 DC, PB9 RES, CS nối GND): `ssd1306.c` (state machine reset/init/flush, không chặn, nhận `now_ms`), `spi_oled.c` (MCAL), `status_screen.c` (hàm thuần view → framebuffer). tHmi làm mới 4 trang/100 ms. Lỗi OLED chỉ được đếm, không đi vào safety/FSM/motor. Test host `ssd1306`, `status_screen`. `robot_car_state()` là API đọc cho HMI (thêm vào shared API).
+- Build trên máy (log `tools/flash.bat` của tác giả, GCC 14.2.1) và container Linux: Release FLASH 26712 B (40,76%), Debug FLASH 31652 B, RAM tĩnh 8256 B (40,31%) sau khi thêm OLED (trước OLED: 23840 B / 7112 B; trước khi gộp tHmi: 9008 B) — số linker, không phải RAM đo lúc chạy. `tools/check_constraints.sh` qua. Đã nạp thử qua OpenOCD, `Verified OK` (chỉ chứng minh nạp flash thành công).
 
 ## Chưa được chứng minh
 
@@ -28,6 +29,7 @@
 | Hiệu chuẩn IMU | Xác nhận module/AD0, data-ready, thời gian ổn định sau wake, hướng trục và bias qua nhiều lần khởi động. Host test chỉ mô phỏng thanh ghi, chưa chứng minh cảm biến thật. |
 | STOP/heartbeat | Đo từ khi nút/lỗi cảm biến/mất check-in đến lúc STBY thấp. Thử Decision treo trong khi PWM đang chạy trên giá đỡ, rồi thử rearm sau khi phục hồi. |
 | Quay 90° | Đo góc thực và drift. Timeout quay đã là lần thử thất bại (host test); chưa có số đo `YAW_TURN_TARGET_DEG`/`T_TURN_TIMEOUT_MS` trên xe. |
+| OLED | Chuỗi init, SPI mode 0 @ 4,5 MHz `[DO]`, CS nối GND, dải VDD của module chưa kiểm chứng trên panel thật. Chưa đo thời gian một tick tHmi khi SPI lỗi (timeout 5 ms mỗi lần ghi). WIR-01 (`wiring-diagram.*`) chưa có OLED; WIR-02 có. |
 | RAM/RTOS | Linker báo RAM tĩnh, chưa đo stack high-water mark, MSP hay độ trễ task khi I2C/UART timeout. |
 
 ## Việc tiếp theo (cổng kiểm tra, không có ngày)

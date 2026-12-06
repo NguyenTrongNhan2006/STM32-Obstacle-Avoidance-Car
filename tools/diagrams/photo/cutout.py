@@ -18,12 +18,14 @@ SPEC = {
  "cp2102":   ("cp2102.jpg", (0,60,447,430),   False, 0.80, "ff"),
  "battery":  ("battery_4xAA.jpg", (20,20,440,420),  False, 0.55, "ff"),
  "motor":    ("motor_tt.jpg", (0,0,487,410),    False, 0.55, "ff"),
+ "oled":     ("oled_ssd1306_spi.png", (105,100,495,490), 180, 0.45, "ff"),
  "button":   ("button.jpg", (80,40,380,330),  False, 0.45, "ff"),
 }
 out = {}
 for k,(f,box,rot,s,mode) in SPEC.items():
     im = Image.open(f"{D}/{f}").convert("RGB").crop(box)
-    if rot: im = im.transpose(Image.Transpose.ROTATE_270)  # 90 deg clockwise
+    if rot == 180: im = im.transpose(Image.Transpose.ROTATE_180)
+    elif rot: im = im.transpose(Image.Transpose.ROTATE_270)  # 90 deg clockwise
     a = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR)
     h, w = a.shape[:2]
     if mode == "gc":

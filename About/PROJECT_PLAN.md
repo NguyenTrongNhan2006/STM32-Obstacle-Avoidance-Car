@@ -69,6 +69,7 @@ Danh sách này là **lựa chọn thiết kế**, không xác nhận Nhân đã
 | START/STOP | PA8 | EXTI8, `exti` | Active-low pull-up; debounce ở Task |
 | LED | PC13 | `status_led` | Đề xuất active-low, kiểm tra board |
 | Buzzer | PB12 | `buzzer` | Skeleton giữ thấp; xác nhận mạch kích |
+| OLED SSD1306 | PB13 / PB15 / PB14 / PB9 | SPI2, `spi_oled`, `ssd1306` | SCK / MOSI / DC / RES; CS nối GND; chưa thử trên panel thật |
 | UART TX / RX | PA9 / PA10 | USART1, `uart_debug` | 115200, 8N1, mức 3.3 V |
 | SWD | PA13 / PA14 | Debug | Giữ nguyên |
 

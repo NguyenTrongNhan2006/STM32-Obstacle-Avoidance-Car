@@ -57,6 +57,7 @@ flowchart TD
         IWDG_HW["Hardware IWDG Watchdog<br/>(Timeout 500ms)"]
         UART_HW["USART1 Debug Port (PA9)"]
         BUZZ_HW["Active Buzzer (PB12)"]
+        OLED_HW["OLED SSD1306 (SPI2 PB13/PB15, DC PB14, RES PB9)"]
         LED_HW["Status LED (PC13)"]
     end
 
@@ -182,6 +183,10 @@ stateDiagram-v2
 | **`PA8`** | `GPIO_Input_PullUp` (EXTI8) | **User Button** | Nút bấm chuyển chế độ / Rearm hệ thống sau lỗi (Active Low) |
 | **`PC13`** | `GPIO_Output_OD` | **Status LED** | LED báo trạng thái onboard trên Blue Pill (Active Low) |
 | **`PB12`** | `GPIO_Output_PP` | **Active Buzzer** | Còi báo động qua tầng đệm transistor NPN |
+| **`PB13`** | `SPI2_SCK` (AF PP) | **OLED SCK** | SPI2 master, mode 0, /8 (4,5 MHz `[DO]`) |
+| **`PB15`** | `SPI2_MOSI` (AF PP) | **OLED SDA** | Chân "SDA" của module là MOSI (module SPI) |
+| **`PB14`** | `GPIO_Output_PP` | **OLED DC** | Lệnh/dữ liệu; MISO không dùng |
+| **`PB9`** | `GPIO_Output_PP` | **OLED RES** | Reset do firmware điều khiển; CS nối GND |
 | **`PA9`** | `USART1_TX` (Alternate Function PP) | **Telemetry / Serial** | Polling có timeout @ 115200 bps, 8N1 |
 | **`PA10`** | `USART1_RX` (Input Floating) | **Telemetry / Serial** | Dự phòng nhận lệnh cấu hình |
 | **`PA13`** | `SYS_JTMS-SWDIO` | **ST-Link v2** | Giao tiếp nạp chương trình và Debug SWD |

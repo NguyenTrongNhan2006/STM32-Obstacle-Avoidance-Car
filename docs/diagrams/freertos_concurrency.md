@@ -59,6 +59,7 @@ flowchart TB
     T3 -->|"status_led_set()"| LED["LED PC13"]
     T4 -->|"writer UART duy nhất"| I5
     T5 --> BUZ["Buzzer PB12"]
+    T5 --> OLEDN["OLED SPI2 (chỉ đếm lỗi)"]
 ```
 
 ## 2. Bảng task
