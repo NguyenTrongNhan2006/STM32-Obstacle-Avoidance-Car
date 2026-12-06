@@ -26,6 +26,10 @@
 #define I2C_TIMEOUT_MS 10U
 #define ECHO_TIMEOUT_US 30000UL
 #define UART_TIMEOUT_MS 20U
+/* OLED chi la HMI. [DO] 5 Hz lam moi: 4 trang (4*128 byte) moi nhip tHmi 100 ms. SPI polling,
+ * timeout moi lan ghi gioi han de loi OLED khong keo dai tHmi (priority 0). */
+#define OLED_PAGES_PER_HMI_TICK 4U
+#define OLED_SPI_TIMEOUT_MS 5U
 #define D_STOP_MM 250U
 #define D_CLEAR_MM 350U
 /* [DO] So mau OK lien tiep de xac nhan "thoang" (xem range_filter.h). Moi mau

@@ -68,6 +68,7 @@ add_library(stm32_hal STATIC
   ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pwr.c
   ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc.c
   ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc_ex.c
+  ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_spi.c
   ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim.c
   ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim_ex.c
   ${TP}/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c
@@ -132,6 +133,7 @@ add_executable(${TARGET_ELF}
   Drivers/MCAL/Src/pwm.c
   Drivers/MCAL/Src/i2c.c
   Drivers/MCAL/Src/exti.c
+  Drivers/MCAL/Src/spi_oled.c
   Drivers/MCAL/Src/uart_debug.c
   Drivers/MCAL/Src/watchdog.c
   Drivers/Devices/Src/motor_tb6612.c
@@ -142,9 +144,11 @@ add_executable(${TARGET_ELF}
   Drivers/Devices/Src/button.c
   Drivers/Devices/Src/status_led.c
   Drivers/Devices/Src/buzzer.c
+  Drivers/Devices/Src/ssd1306.c
   App/Src/safety_monitor.c
   App/Src/sensor_manager.c
   App/Src/range_filter.c
+  App/Src/status_screen.c
   App/Src/obstacle_avoidance.c
   App/Src/robot_car.c
 )

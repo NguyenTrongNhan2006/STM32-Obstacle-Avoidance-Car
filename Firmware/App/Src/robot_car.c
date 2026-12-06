@@ -8,6 +8,7 @@
 #include "status_led.h"
 
 static avoidance_context_t avoidance;
+static volatile car_state_t published_state = CAR_IDLE;   /* chi cho HMI doc */
 static bool safety_was_clear;
 
 static uint8_t speed_for(motor_cmd_t command)
@@ -83,6 +84,7 @@ status_t robot_car_update(uint32_t now_ms)
                                           .safety_clear = safe_now, .now_ms = now_ms };
         (void)obstacle_avoidance_update(&avoidance, &input, &request);
     }
+    published_state = avoidance.state;
     (void)status_led_set(pattern_for(avoidance.state));
     /* Chi ghi y dinh; tHmi moi la task cham vao chan coi. */
     (void)buzzer_set(sound_for(avoidance.state));
@@ -91,4 +93,9 @@ status_t robot_car_update(uint32_t now_ms)
      * every path. motor_apply still re-checks the safety predicate itself.
      */
     return motor_apply(request, speed_for(request));
+}
+
+car_state_t robot_car_state(void)
+{
+    return published_state;
 }

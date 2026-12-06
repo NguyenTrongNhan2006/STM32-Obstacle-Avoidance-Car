@@ -8,6 +8,7 @@
 #include "exti.h"
 #include "gpio.h"
 #include "i2c.h"
+#include "spi_oled.h"
 #include "timebase.h"
 #include "uart_debug.h"
 #include "watchdog.h"
@@ -16,6 +17,8 @@
 #include "safety_monitor.h"
 #include "sensor_manager.h"
 #include "mpu6050.h"
+#include "ssd1306.h"
+#include "status_screen.h"
 
 /* Nhip in trang thai dinh ky cua tHmi. Khong phai deadline dieu khien. */
 #define LOG_HEARTBEAT_MS 1000U
@@ -32,6 +35,7 @@ const char * volatile g_assert_file;
 static StaticTask_t task_controls[APP_TASK_COUNT];
 static StackType_t task_stacks[APP_TASK_COUNT][APP_TASK_STACK_WORDS];
 static StaticTask_t idle_control;
+static ssd1306_t oled;     /* khung hinh 1 KiB, chu so huu duy nhat: tHmi */
 static StackType_t idle_stack[configMINIMAL_STACK_SIZE];
 _Static_assert(sizeof(StackType_t) == 4U, "Update RAM model for this port");
 _Static_assert(HSE_VALUE == BOARD_HSE_HZ, "Clock assumptions differ");
@@ -41,6 +45,7 @@ _Static_assert(
     sizeof(task_controls) + sizeof(idle_control) +
     2U * sizeof(StaticQueue_t) + sizeof(sample_t) + sizeof(imu_sample_t) +
     2U * sizeof(StaticEventGroup_t) + /* egSafety + egAlive */
+    sizeof(oled) +
     APP_KERNEL_DATA_RESERVE_BYTES + APP_MSP_RESERVE_BYTES
     < APP_SRAM_BYTES, "Static RAM planning budget exceeded");
 
@@ -130,6 +135,37 @@ static void task_decision(void *argument)
         (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(DECISION_TARGET_PERIOD_MS));
     }
 }
+static status_t oled_io_write(void *ctx, const uint8_t *data, size_t length, bool is_data)
+{
+    (void)ctx;
+    return spi_oled_write(data, length, is_data);
+}
+static void oled_io_reset(void *ctx, bool level_high)
+{
+    (void)ctx;
+    spi_oled_reset(level_high);
+}
+/* OLED chi la HMI: moi loi chi duoc dem trong ssd1306, khong bao gio di vao safety/FSM. */
+static void oled_refresh(uint32_t now_ms, uint32_t safety_bits)
+{
+    sample_t range;
+    imu_sample_t imu;
+    status_view_t view = { .state = robot_car_state(), .range_status = SAMPLE_NOT_READY,
+                           .imu_status = SAMPLE_NOT_READY, .safety_bits = safety_bits };
+
+    if (sensor_manager_get_latest(&range, &imu) == STATUS_OK) {
+        view.range_status = range.status;
+        view.range_mm = range.value;
+        view.imu_status = imu.status;
+        view.imu_valid = (imu.status == SAMPLE_OK);
+        if (view.imu_valid) {
+            view.gyro_z_dps = mpu6050_yaw_rate_dps(&imu);
+            view.tilt = mpu6050_tilt_exceeded(&imu);
+        }
+    }
+    status_screen_render(&oled, &view);
+    (void)ssd1306_step(&oled, now_ms, OLED_PAGES_PER_HMI_TICK);
+}
 static void task_hmi(void *argument)
 {
     TickType_t last_wake = xTaskGetTickCount();
@@ -149,6 +185,8 @@ static void task_hmi(void *argument)
         (void)buzzer_update(timebase_now_ms());
         const uint32_t bits =
             (egSafety != NULL) ? (uint32_t)xEventGroupGetBits(egSafety) : 0U;
+
+        oled_refresh(timebase_now_ms(), bits);
 
         since_heartbeat_ms += TASK_HMI_PERIOD_MS;
         if ((bits != previous_bits) || (since_heartbeat_ms >= LOG_HEARTBEAT_MS)) {
@@ -184,6 +222,8 @@ int main(void)
     const timebase_config_t time_config = { .capture_tick_hz = 1000000UL };
     const uart_debug_config_t uart_config = { .baud = DEBUG_BAUD, .timeout_ms = UART_TIMEOUT_MS };
     const i2c_config_t bus_config = { .bus_hz = IMU_I2C_SPEED_HZ };
+    const spi_oled_config_t oled_config = { .timeout_ms = OLED_SPI_TIMEOUT_MS };
+    const ssd1306_io_t oled_io = { .write = oled_io_write, .reset = oled_io_reset, .ctx = NULL };
     const watchdog_config_t dog_config = { .timeout_ms = WATCHDOG_TIMEOUT_MS };
     const exti_config_t button_exti = { .line = 8U, .priority = IRQ_PRIO_BUTTON };
     static const TaskFunction_t functions[APP_TASK_COUNT] = {
@@ -207,6 +247,10 @@ int main(void)
      * vi va giai phong bus neu no dang ket — khong co giao dich nao, nen mot
      * MPU6050 chua noi day KHONG lam assert nay that bai. */
     configASSERT(i2c_init(&bus_config) == STATUS_OK);
+    /* OLED la tuy chon: khong assert. Thieu man hinh hoac loi SPI chi lam man hinh
+     * khong hien thi, xe van chay (loi OLED khong duoc dung vao duong an toan). */
+    (void)spi_oled_init(&oled_config);
+    (void)ssd1306_init(&oled, &oled_io);
     /* Duong BO SUNG cho nut bam. safety_monitor van doc nut bang polling co
      * chong doi o nhip 10 ms va do van la nguon su that; EXTI chi de bat mot
      * lan nhan rat ngan lot giua hai lan poll. ISR chi dat mot co. */

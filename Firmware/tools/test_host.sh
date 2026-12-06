@@ -47,3 +47,13 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_motor_shaper_core.c Drivers/Devices/Src/motor_shaper.c \
   -o build/host-tests/motor_shaper_core
 ./build/host-tests/motor_shaper_core
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_ssd1306.c Drivers/Devices/Src/ssd1306.c \
+  -o build/host-tests/ssd1306
+./build/host-tests/ssd1306
+
+"${CC:-cc}" "${CFLAGS[@]}" \
+  Tests/Host/test_status_screen.c App/Src/status_screen.c Drivers/Devices/Src/ssd1306.c \
+  -o build/host-tests/status_screen
+./build/host-tests/status_screen
