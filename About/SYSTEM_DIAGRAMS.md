@@ -4,7 +4,7 @@
 
 > **Sơ đồ Mermaid dựng từ mã nguồn** nằm ở [`docs/diagrams/`](../docs/diagrams/): [phần cứng](../docs/diagrams/hardware_block_diagram.md) · [kiến trúc phần mềm](../docs/diagrams/software_architecture.md) · [FSM điều khiển](../docs/diagrams/fsm_control_flow.md) · [FreeRTOS concurrency](../docs/diagrams/freertos_concurrency.md). Chúng mô tả **thiết kế đang có trong repo** và cần cập nhật khi code đổi. File này giữ vai trò khác: hồ sơ sơ đồ vẽ tay, ảnh lắp ráp và **bằng chứng đo kiểm trên phần cứng thật** — thứ mà sơ đồ sinh từ mã nguồn không thay thế được.
 
-**Trạng thái: đã chèn WIR-01 (đấu nối, ĐỀ XUẤT chưa đối chiếu board thật), WIR-02 (đấu dây bằng ảnh linh kiện thật, chưa đối chiếu board thật), FSM-01, FSM-02, FLW-01 và FLW-02A–D (vẽ từ mã nguồn; file `.svg` cạnh `.png` là nguồn chỉnh sửa). Các mục còn lại vẫn là mẫu, chưa được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
+**Trạng thái: đã chèn WIR-01 (đấu nối, ĐỀ XUẤT chưa đối chiếu board thật), WIR-02 (đấu dây bằng ảnh linh kiện thật, chưa đối chiếu board thật), FSM-01, FSM-02, FLW-01 và FLW-02A–D (vẽ từ mã nguồn; script sinh lại ở [`tools/diagrams/`](../tools/diagrams/README.md)). Các mục còn lại vẫn là mẫu, chưa được chèn hoặc xác nhận.** Nhân điền dần khi tự thiết kế, triển khai và đo kiểm. Các nội dung cần có bên dưới là hướng dẫn vẽ/giải thích, không khẳng định chức năng đã hoạt động.
 
 ## 1. Cách chèn hình và quản lý phiên bản
 

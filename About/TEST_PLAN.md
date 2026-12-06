@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử
 
-**Trạng thái:** chỉ các kiểm tra build trong [BUILD_VERIFICATION](BUILD_VERIFICATION.md) đã được chạy. Mọi kiểm thử board/xe bên dưới là kế hoạch, chưa được đánh dấu đạt.
+**Trạng thái:** build, `check_constraints.sh` và host tests đã chạy (xem [CURRENT_STATUS](CURRENT_STATUS.md); biên bản skeleton cũ ở [archive](archive/BUILD_VERIFICATION.md)). Mọi kiểm thử board/xe bên dưới là kế hoạch, chưa được đánh dấu đạt.
 
 Mỗi biên bản ghi commit SHA, người thử/review, ngày, board/module, nguồn và pinout revision, điều kiện thử, kết quả mong đợi/thực tế, log/waveform/ảnh, pass/fail và issue liên quan. Chạy lại case bị ảnh hưởng khi sửa firmware hoặc phần cứng.
 

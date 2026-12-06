@@ -92,7 +92,7 @@ Năm module ghi **Đã có** ở trên biên dịch sạch với `-Wall -Wextra 
 
 Không còn timer service (`configUSE_TIMERS 0`); Idle P0 dùng stack 128 words. Một word trên port này là 4 byte. Tổng stack cấp tĩnh là 4608 byte (4 × 1024 + 512); còn TCB, queue, event group, globals và MSP. App không dùng timer service để chạy thuật toán nặng.
 
-Xem phép tính trong app_config, static assert trong main và [số đo ELF](BUILD_VERIFICATION.md). Khi có logic thật, stack 256 words chỉ là điểm bắt đầu: đo high-water mark dưới tải và kiểm tra MSP; compile thành công không chứng minh không tràn stack.
+Xem phép tính trong app_config, static assert trong main và [số đo ELF](CURRENT_STATUS.md). Khi có logic thật, stack 256 words chỉ là điểm bắt đầu: đo high-water mark dưới tải và kiểm tra MSP; compile thành công không chứng minh không tràn stack.
 
 ## CMake và vendor
 

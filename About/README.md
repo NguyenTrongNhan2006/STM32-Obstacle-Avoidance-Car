@@ -14,7 +14,7 @@ Firmware đã có đường cảm biến, điều khiển và safety trong code.
 | [Hướng dẫn triển khai](IMPLEMENTATION_GUIDE.md) | Cài công cụ, build, debug, từng mốc phát triển và cách phối hợp |
 | [Timeline của Nhân](TEAM_TIMELINE.md) | Công việc mỗi tuần, cân bằng tải, mốc tích hợp và deadline |
 | [Kế hoạch kiểm thử](TEST_PLAN.md) | Điều kiện đạt, tình huống lỗi, cách lưu số liệu |
-| [Kết quả kiểm tra skeleton](BUILD_VERIFICATION.md) | Lệnh đã chạy, số Flash/RAM, phần chưa được thử |
+| [Lưu trữ](archive/) | Biên bản build skeleton 20/09 và checklist triển khai cũ — chỉ để tra lịch sử |
 
 ## Ba quy ước cần nhớ
 

@@ -1,5 +1,7 @@
 # Biên bản kiểm tra skeleton — 20/09/2026
 
+> **Lưu trữ (06/12/2026):** tài liệu lịch sử, không cập nhật theo code hiện tại. Trạng thái mới: [CURRENT_STATUS.md](../CURRENT_STATUS.md).
+
 Baseline trước thay đổi: `cc834235d4426a6522ec1df64ea6d888cffde292` trên main. Kết quả dưới đây áp dụng cho source skeleton trong đợt cập nhật này, không phải kết quả chạy trên xe.
 
 ## Môi trường và phạm vi
@@ -67,4 +69,4 @@ Các thành phần xác nhận qua symbol sizes: stack ứng dụng 5.120 byte; 
 
 Chưa nạp board, chưa kiểm tra scheduler/tick bằng debugger, chưa đo UART/clock/pin điện, chưa chạy motor/cảm biến và chưa đo stack high-water mark hoặc STOP latency. Thuật toán vẫn TODO/NOT_READY; không dùng bản skeleton này như firmware xe hoàn chỉnh.
 
-Lần nghiệm thu kế tiếp cần kết quả bench theo [TEST_PLAN](TEST_PLAN.md), nhất là STBY/reset, Echo 3.3 V, fault shutdown và timing khi tích hợp.
+Lần nghiệm thu kế tiếp cần kết quả bench theo [TEST_PLAN](../TEST_PLAN.md), nhất là STBY/reset, Echo 3.3 V, fault shutdown và timing khi tích hợp.

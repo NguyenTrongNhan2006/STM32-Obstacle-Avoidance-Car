@@ -11,7 +11,7 @@
  *   I2C -> I2C1 cho MPU6050 (i2c + mpu6050, buoc 3)
  * Hai module nay duoc bat TRUOC khi viet driver de handler ngat co the dinh
  * tuyen ve module chu so huu; ban than ngat ngoai vi van CHUA duoc bat trong
- * NVIC. Xem About/IMPLEMENTATION_STATUS.md.
+ * NVIC. Xem About/archive/IMPLEMENTATION_STATUS.md.
  *
  * HSE_VALUE: template tu chon 8 MHz cho dong F103 (25 MHz chi danh cho
  * F105/F107 connectivity line). 8 MHz khop voi thach anh tren board va la

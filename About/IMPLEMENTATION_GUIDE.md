@@ -33,7 +33,7 @@ bash tools/check_constraints.sh build/debug/obstacle_car.elf
 
 Phải có ELF và phần “Build” được kiểm tra. Script hiện có thể báo “Tat ca dat.” sau khi bỏ qua ELF không tồn tại; không nhận kết quả đó làm bằng chứng build. Nếu thiếu `dirname/grep/find`, dùng Git Bash đầy đủ (có /usr/bin trong PATH), không sửa script để bỏ kiểm tra.
 
-Kết quả: `build/debug/obstacle_car.elf`, `.hex`, `.bin`, `.elf.map`; bản release tương tự. File .su ghi stack ước tính của từng hàm. Không commit build artifact vào repo. [Biên bản build](BUILD_VERIFICATION.md) ghi kết quả của skeleton này.
+Kết quả: `build/debug/obstacle_car.elf`, `.hex`, `.bin`, `.elf.map`; bản release tương tự. File .su ghi stack ước tính của từng hàm. Không commit build artifact vào repo. [Biên bản build skeleton](archive/BUILD_VERIFICATION.md) đã lưu trữ; số build hiện tại ở [CURRENT_STATUS](CURRENT_STATUS.md).
 
 Project sources dùng `-Wall -Wextra -Wpedantic -Wshadow -Wdouble-promotion`. CMake hiện giữ `-w` cho vendor để không chỉnh mã bên thứ ba. Cần đọc lỗi đầu tiên của compiler/linker, không thêm source thư viện tùy ý để “cho qua”.
 

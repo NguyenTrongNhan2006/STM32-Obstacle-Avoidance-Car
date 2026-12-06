@@ -287,9 +287,12 @@ STM32-Obstacle-Avoidance-Car/
 │   └── workflows/
 │       └── ci.yml               # CI Pipeline kiểm tra ràng buộc & build tự động
 ├── tools/
-│   └── check_constraints.sh     # Script kiểm tra 0 printf, 0 heap, 0 HAL_Delay
+│   ├── check_constraints.sh     # Wrapper CI gọi Firmware/tools/check_constraints.sh
+│   └── diagrams/                # Script Python sinh lại ảnh trong Images/
+├── Images/                      # Sơ đồ đấu nối, FSM, flowchart (SVG + PNG)
+├── measurement/                 # Mẫu ghi số đo trên board (chưa có số)
 ├── docs/                        # Tài liệu đặc tả và các sơ đồ kỹ thuật
-├── About/                       # Báo cáo kỹ thuật, timeline và phân tích thiết kế
+├── About/                       # Báo cáo kỹ thuật, timeline và phân tích thiết kế (archive/ = tài liệu cũ)
 └── Firmware/
     ├── CMakeLists.txt           # Build script chuẩn hóa với các cờ cảnh báo nghiêm ngặt
     ├── CMakePresets.json        # Định nghĩa cấu hình Debug và Release presets
