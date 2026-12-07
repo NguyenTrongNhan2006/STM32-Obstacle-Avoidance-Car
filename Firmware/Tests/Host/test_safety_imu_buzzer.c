@@ -232,6 +232,18 @@ static void test_buzzer(void)
     assert(buzzer_update(1600U) == STATUS_OK && !buzzer_high);
 }
 
+static void test_buzzer_active_low(void)
+{
+    const buzzer_config_t config = { .active_high = false };
+    assert(buzzer_init(&config) == STATUS_OK);
+    assert(buzzer_high);                               /* silent = HIGH voi module kich muc thap */
+    assert(buzzer_set(BUZZER_FAULT) == STATUS_OK);
+    assert(buzzer_update(0U) == STATUS_OK && !buzzer_high);   /* dang keu = LOW */
+    assert(buzzer_update(200U) == STATUS_OK && buzzer_high);
+    assert(buzzer_set(BUZZER_SILENT) == STATUS_OK);
+    assert(buzzer_update(300U) == STATUS_OK && buzzer_high);
+}
+
 static void test_uart(void)
 {
     const uart_debug_config_t config = { .baud = 115200U, .timeout_ms = 20U };
@@ -250,6 +262,7 @@ int main(void)
     test_stby_raise_requires_clear_safety();
     test_imu();
     test_buzzer();
+    test_buzzer_active_low();
     test_uart();
     puts("Host tests passed: safety, IMU calibration, buzzer, signed UART.");
     return 0;

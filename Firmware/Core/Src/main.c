@@ -166,6 +166,12 @@ static void oled_refresh(uint32_t now_ms, uint32_t safety_bits)
     status_screen_render(&oled, &view);
     (void)ssd1306_step(&oled, now_ms, OLED_PAGES_PER_HMI_TICK);
 }
+/* Handle cua 4 task, ghi mot lan truoc khi scheduler chay; tHmi chi doc. */
+static TaskHandle_t task_handles[APP_TASK_COUNT];
+static const char * const hwm_labels[APP_TASK_COUNT] = {
+    "hwm_safety_w=", "hwm_sensor_w=", "hwm_decision_w=", "hwm_hmi_w="
+};
+
 static void task_hmi(void *argument)
 {
     TickType_t last_wake = xTaskGetTickCount();
@@ -207,6 +213,13 @@ static void task_hmi(void *argument)
                 if (imu.status == SAMPLE_OK) {
                     (void)uart_log_i32("yaw_dps=", (int32_t)mpu6050_yaw_rate_dps(&imu));
                     (void)uart_log_u32("tilt_fault=", (uint32_t)mpu6050_tilt_exceeded(&imu));
+                }
+            }
+            /* Stack high-water mark (WORD con trong it nhat tu luc boot). Day la
+             * so DO THAT chi khi doc tren board; chua co so nao trong tai lieu. */
+            for (uint32_t t = 0U; t < APP_TASK_COUNT; ++t) {
+                if (task_handles[t] != NULL) {
+                    (void)uart_log_u32(hwm_labels[t], (uint32_t)uxTaskGetStackHighWaterMark(task_handles[t]));
                 }
             }
             /* 0 = OK (lenh da ra phan cung), 3 = NOT_READY (duong an toan da cat) */
@@ -270,8 +283,9 @@ int main(void)
     /* 1 = lan reset vua roi la do watchdog, tuc mot task giam sat da treo. */
     (void)uart_log_u32("reset_by_wdg=", watchdog_caused_last_reset() ? 1U : 0U);
     for (uint32_t index = 0U; index < APP_TASK_COUNT; ++index) {
-        configASSERT(xTaskCreateStatic(functions[index], names[index], APP_TASK_STACK_WORDS,
-                     NULL, priorities[index], task_stacks[index], &task_controls[index]) != NULL);
+        task_handles[index] = xTaskCreateStatic(functions[index], names[index], APP_TASK_STACK_WORDS,
+                     NULL, priorities[index], task_stacks[index], &task_controls[index]);
+        configASSERT(task_handles[index] != NULL);
     }
     vTaskStartScheduler();
     vApplicationAssert(__FILE__, __LINE__);

@@ -1,5 +1,6 @@
 #include "robot_car.h"
 #include "app_config.h"
+#include "board_config.h"
 #include "buzzer.h"
 #include "motor_tb6612.h"
 #include "obstacle_avoidance.h"
@@ -49,13 +50,13 @@ status_t robot_car_init(void)
 {
     const motor_config_t config = { .is_safe = safety_is_clear_to_run,
                                   .raise_stby = safety_raise_stby_if_clear };
-    const buzzer_config_t sound = { .active_high = true };
+    const buzzer_config_t sound = { .active_high = BUZZER_ACTIVE_HIGH };
     if (safety_init() != STATUS_OK || sensor_manager_init() != STATUS_OK ||
         obstacle_avoidance_init(&avoidance) != STATUS_OK) { return STATUS_ERROR; }
     safety_was_clear = false;
     (void)status_led_init();
-    /* [DO] active_high phu thuoc tang transistor: NPN low-side -> true,
-     * PNP high-side -> false. Do bang dong ho truoc khi tin vao mau coi. */
+    /* Cuc tinh lay tu board_config.h (BUZZER_ACTIVE_HIGH, theo nhan PCB) — [DO]
+     * can xac nhan bang dong ho vi chua thu tren module that. */
     (void)buzzer_init(&sound);
     return motor_init(&config);
 }

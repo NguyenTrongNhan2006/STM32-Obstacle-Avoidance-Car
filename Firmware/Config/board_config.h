@@ -51,6 +51,8 @@
 #define STATUS_LED_ACTIVE_LEVEL GPIO_PIN_RESET
 #define BUZZER_PORT GPIOB
 #define BUZZER_PIN GPIO_PIN_12 /* [DO] active buzzer + suitable transistor stage */
+/* Module MH-FMD in 低电平触发 tren PCB (anh): kich muc THAP. Mat nguon/kiem tra bang dong ho. */
+#define BUZZER_ACTIVE_HIGH false
 /* OLED 0.96" SSD1306 128x64 giao tiep SPI (module 7 chan GND VDD SCK SDA RES DC CS).
  * SPI2 (PB13 SCK, PB15 MOSI) khong dung chung bus voi MPU6050 (I2C1) nen loi OLED
  * khong the lam ket I2C. Chan DC (PB14, cung la MISO cua SPI2 nhung khong dung) va

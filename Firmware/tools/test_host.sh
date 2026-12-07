@@ -57,3 +57,8 @@ CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined
   Tests/Host/test_status_screen.c App/Src/status_screen.c Drivers/Devices/Src/ssd1306.c \
   -o build/host-tests/status_screen
 ./build/host-tests/status_screen
+
+"${CC:-cc}" "${CFLAGS[@]}" -ITests/Host \
+  Tests/Host/test_acceptance.c Tests/Host/sil/plant.c App/Src/obstacle_avoidance.c \
+  -o build/host-tests/acceptance
+./build/host-tests/acceptance
