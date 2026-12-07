@@ -1,8 +1,10 @@
 # Trạng thái hiện thực hóa — checklist
 
-> **Lưu ý 23/09/2026:** Checklist dài bên dưới ghi lại các bước triển khai trước đây; một số đoạn mô tả stub, motor và hiệu chuẩn đã cũ. Dùng [CURRENT_STATUS.md](CURRENT_STATUS.md) để xem trạng thái hiện tại và cổng kiểm thử còn thiếu.
+> **Lưu trữ (06/12/2026):** tài liệu lịch sử, không cập nhật theo code hiện tại. Trạng thái mới: [CURRENT_STATUS.md](../CURRENT_STATUS.md).
 
-[Về mục lục](README.md) · [Vai trò firmware](FIRMWARE_GUIDE.md) · [Hướng dẫn triển khai](IMPLEMENTATION_GUIDE.md) · [Kiểm thử](TEST_PLAN.md) · [Sơ đồ Mermaid](../docs/diagrams/)
+> **Lưu ý 23/09/2026:** Checklist dài bên dưới ghi lại các bước triển khai trước đây; một số đoạn mô tả stub, motor và hiệu chuẩn đã cũ. Dùng [CURRENT_STATUS.md](../CURRENT_STATUS.md) để xem trạng thái hiện tại và cổng kiểm thử còn thiếu.
+
+[Về mục lục](../README.md) · [Vai trò firmware](../FIRMWARE_GUIDE.md) · [Hướng dẫn triển khai](../IMPLEMENTATION_GUIDE.md) · [Kiểm thử](../TEST_PLAN.md) · [Sơ đồ Mermaid](../../docs/diagrams/)
 
 **Nguồn:** quét toàn bộ `Firmware/` (trừ `ThirdParty/`) tìm `STATUS_NOT_READY`, `IMPLEMENT`, `TO DO`.
 File này mô tả **trạng thái mã nguồn**, không phải hành vi đã đo trên xe.

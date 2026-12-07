@@ -17,6 +17,11 @@ if grep -rn --include=*.c --include=*.h -wE 'printf|sprintf|snprintf|vsnprintf' 
 if grep -rn --include=*.c --include=*.h -wE 'malloc|calloc|realloc|free|pvPortMalloc|vPortFree' App Core Drivers Config 2>/dev/null; then
   bad "co cap phat dong"; else ok "khong co cap phat dong"; fi
 
+if grep -rn --include=*.c --include=*.h -wE 'xEventGroupSetBitsFromISR|xEventGroupClearBitsFromISR|xTimer[A-Za-z]*' App Core Drivers Config 2>/dev/null; then
+  bad "dung software timer / event group FromISR trong khi configUSE_TIMERS 0"; else ok "khong dung software timer / event group FromISR"; fi
+if grep -qE '^#define configUSE_TIMERS 0' Core/Inc/FreeRTOSConfig.h; then
+  ok "configUSE_TIMERS 0"; else bad "configUSE_TIMERS khong phai 0"; fi
+
 echo "== Build =="
 if [ ! -f "$ELF" ]; then
   echo "  (bo qua: chua co $ELF — chay 'cmake --build --preset debug' truoc)"

@@ -6,7 +6,7 @@
 [![Heap](https://img.shields.io/badge/Dynamic%20Heap-0%20Bytes%20(Deterministic)-orange.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
-Firmware thử nghiệm xe tránh vật cản trên **STM32F103C8T6 (ARM Cortex-M3 @ 72 MHz)**, do Nhân và Hưng phát triển trong ba tháng. Code và kiểm thử trên máy đã có; phần cứng, thời gian dừng và độ chính xác góc quay vẫn cần đo trên xe.
+Firmware thử nghiệm xe tránh vật cản trên **STM32F103C8T6 (ARM Cortex-M3 @ 72 MHz)**, do Nhân phát triển (một người, không có deadline cố định). Code và kiểm thử trên máy đã có; phần cứng, thời gian dừng và độ chính xác góc quay vẫn cần đo trên xe.
 
 Xem [trạng thái hiện tại và việc tiếp theo](About/CURRENT_STATUS.md) trước khi đấu nối hoặc nạp firmware.
 
@@ -28,7 +28,7 @@ Hệ thống phân tầng **MCAL $\to$ Devices $\to$ App $\to$ Core**; các ngư
 
 ## 2. Kiến trúc Đa luồng FreeRTOS (Concurrency & Data Flow)
 
-Hệ thống phân chia 5 Task độc lập với mức ưu tiên phân cấp rõ ràng theo chuẩn thời gian thực (**Rate-Monotonic / Deadline-Monotonic Scheduling**). Dữ liệu được trao đổi an toàn qua cơ chế sao chép Mailbox (`qRangeMailbox`, `qImuMailbox`) và đồng bộ hóa qua `EventGroup` (`egSafety`, `egAlive`).
+Hệ thống phân chia 4 Task độc lập với mức ưu tiên phân cấp rõ ràng theo chuẩn thời gian thực (**Rate-Monotonic / Deadline-Monotonic Scheduling**). Dữ liệu được trao đổi an toàn qua cơ chế sao chép Mailbox (`qRangeMailbox`, `qImuMailbox`) và đồng bộ hóa qua `EventGroup` (`egSafety`, `egAlive`).
 
 ```mermaid
 flowchart TD
@@ -38,12 +38,11 @@ flowchart TD
         BTN["User Button (PA8)"] -->|EXTI8 / GPIO Poll| GPIO_DRV["GPIO Driver"]
     end
 
-    subgraph RTOS_TASKS["5 FreeRTOS Tasks (100% Static Allocation)"]
+    subgraph RTOS_TASKS["4 FreeRTOS Tasks (100% Static Allocation)"]
         tSensor["tSensor (Priority 2, T=10ms)<br/>- Đọc HC-SR04, chưa có median<br/>- Đọc MPU6050 và hiệu chuẩn từng mẫu"]
         tSafety["tSafety (Priority 4 - Cao nhất, T=10ms)<br/>- Chống dội nút bấm (Debounce 25ms)<br/>- Giám sát góc nghiêng lật Tilt > 30°<br/>- Giám sát Liveness Task Heartbeat<br/>- Refresh Hardware IWDG"]
         tDecision["tDecision (Priority 1, T=20ms)<br/>- Máy trạng thái hữu hạn FSM<br/>- Tích phân góc xoay Yaw Closed-loop 90°<br/>- Điều khiển TB6612 Slew-rate PWM<br/>- Cập nhật LED & Còi báo"]
-        tLog["tLog / Telemetry (Priority 0, T=100ms)<br/>- Log mỗi giây hoặc khi safety đổi<br/>- USART1 TX polling có timeout"]
-        tBuzzer["tBuzzer (Priority 0, T=100ms)<br/>- Bộ tuần tự mẫu còi (Non-blocking sequencer)"]
+        tHmi["tHmi (Priority 0, T=100ms)<br/>- Bộ tuần tự mẫu còi (non-blocking)<br/>- Log mỗi giây hoặc khi safety đổi<br/>- USART1 TX polling có timeout"]
     end
 
     subgraph IPC_CHANNELS["Cơ chế Giao tiếp Giữa các Task (IPC)"]
@@ -58,6 +57,7 @@ flowchart TD
         IWDG_HW["Hardware IWDG Watchdog<br/>(Timeout 500ms)"]
         UART_HW["USART1 Debug Port (PA9)"]
         BUZZ_HW["Active Buzzer (PB12)"]
+        OLED_HW["OLED SSD1306 (SPI2 PB13/PB15, DC PB14, RES PB9)"]
         LED_HW["Status LED (PC13)"]
     end
 
@@ -81,14 +81,14 @@ flowchart TD
     tSafety -->|Refresh định kỳ 100ms| IWDG_HW
 
     tDecision -->|Lệnh tốc độ & chiều| TB6612
-    tDecision -->|Set pattern| tBuzzer
+    tDecision -->|Set pattern| tHmi
     tDecision -->|Set pattern| LED_HW
-    tBuzzer -->|Xung còi| BUZZ_HW
+    tHmi -->|Xung còi| BUZZ_HW
 
-    egSafety -->|Đọc trạng thái lỗi| tLog
-    qRange -.->|Snapshot telemetry| tLog
-    qImu -.->|Snapshot telemetry| tLog
-    tLog -->|Stream chuỗi log ký tự| UART_HW
+    egSafety -->|Đọc trạng thái lỗi| tHmi
+    qRange -.->|Snapshot telemetry| tHmi
+    qImu -.->|Snapshot telemetry| tHmi
+    tHmi -->|Stream chuỗi log ký tự| UART_HW
 ```
 
 ---
@@ -183,6 +183,10 @@ stateDiagram-v2
 | **`PA8`** | `GPIO_Input_PullUp` (EXTI8) | **User Button** | Nút bấm chuyển chế độ / Rearm hệ thống sau lỗi (Active Low) |
 | **`PC13`** | `GPIO_Output_OD` | **Status LED** | LED báo trạng thái onboard trên Blue Pill (Active Low) |
 | **`PB12`** | `GPIO_Output_PP` | **Active Buzzer** | Còi báo động qua tầng đệm transistor NPN |
+| **`PB13`** | `SPI2_SCK` (AF PP) | **OLED SCK** | SPI2 master, mode 0, /8 (4,5 MHz `[DO]`) |
+| **`PB15`** | `SPI2_MOSI` (AF PP) | **OLED SDA** | Chân "SDA" của module là MOSI (module SPI) |
+| **`PB14`** | `GPIO_Output_PP` | **OLED DC** | Lệnh/dữ liệu; MISO không dùng |
+| **`PB9`** | `GPIO_Output_PP` | **OLED RES** | Reset do firmware điều khiển; CS nối GND |
 | **`PA9`** | `USART1_TX` (Alternate Function PP) | **Telemetry / Serial** | Polling có timeout @ 115200 bps, 8N1 |
 | **`PA10`** | `USART1_RX` (Input Floating) | **Telemetry / Serial** | Dự phòng nhận lệnh cấu hình |
 | **`PA13`** | `SYS_JTMS-SWDIO` | **ST-Link v2** | Giao tiếp nạp chương trình và Debug SWD |
@@ -195,9 +199,9 @@ stateDiagram-v2
 Chạy `cmake --build --preset release` rồi `arm-none-eabi-size -B build/release/obstacle_car.elf` trong `Firmware/` để lấy số hiện tại. CI cũng in footprint sau mỗi build. Số RAM của linker **không** thay thế phép đo stack còn lại khi chạy trên board. FreeRTOS dùng cấp phát tĩnh; đây không phải chứng nhận tuân thủ MISRA.
 
 ### Chi tiết Phân bổ Ngân sách RAM Tĩnh:
-- **Application Task Stacks (5 tasks)**: $5 \times 256 \times 4\text{ bytes} = 5,120\text{ bytes}$.
-- **Kernel Idle + Timer Stacks**: $2 \times 128 \times 4\text{ bytes} = 1,024\text{ bytes}$.
-- **Task Control Blocks (TCB - 7 tasks)**: $\approx 7 \times 84\text{ bytes} \approx 588\text{ bytes}$.
+- **Application Task Stacks (4 tasks)**: $4 \times 256 \times 4\text{ bytes} = 4,096\text{ bytes}$.
+- **Kernel Idle Stack** (không còn timer task, `configUSE_TIMERS 0`): $128 \times 4\text{ bytes} = 512\text{ bytes}$.
+- **Task Control Blocks (TCB - 5 tasks)**: kích thước theo `sizeof(StaticTask_t)`, kiểm tra trong `main.c`.
 - **IPC Objects (Mailboxes + EventGroups)**: $\approx 250\text{ bytes}$.
 - **Buffers, HAL State & MSP Interrupt Stack**: $2,000\text{ bytes}$.
 
@@ -288,9 +292,12 @@ STM32-Obstacle-Avoidance-Car/
 │   └── workflows/
 │       └── ci.yml               # CI Pipeline kiểm tra ràng buộc & build tự động
 ├── tools/
-│   └── check_constraints.sh     # Script kiểm tra 0 printf, 0 heap, 0 HAL_Delay
+│   ├── check_constraints.sh     # Wrapper CI gọi Firmware/tools/check_constraints.sh
+│   └── diagrams/                # Script Python sinh lại ảnh trong Images/
+├── Images/                      # Sơ đồ đấu nối, FSM, flowchart (SVG + PNG)
+├── measurement/                 # Mẫu ghi số đo trên board (chưa có số)
 ├── docs/                        # Tài liệu đặc tả và các sơ đồ kỹ thuật
-├── About/                       # Báo cáo kỹ thuật, timeline và phân tích thiết kế
+├── About/                       # Báo cáo kỹ thuật, timeline và phân tích thiết kế (archive/ = tài liệu cũ)
 └── Firmware/
     ├── CMakeLists.txt           # Build script chuẩn hóa với các cờ cảnh báo nghiêm ngặt
     ├── CMakePresets.json        # Định nghĩa cấu hình Debug và Release presets
@@ -299,7 +306,7 @@ STM32-Obstacle-Avoidance-Car/
     │   ├── board_config.h       # Ánh xạ GPIO, Timer, I2C, UART
     │   └── project_types.h      # Kiểu status/mẫu cảm biến
     ├── Core/                    # Điểm khởi tạo hệ thống, clock 72MHz, RTOS scheduler
-    │   ├── Src/main.c           # Khởi tạo 5 Task tĩnh và điều phối hệ thống
+    │   ├── Src/main.c           # Khởi tạo 4 Task tĩnh và điều phối hệ thống
     │   └── Inc/FreeRTOSConfig.h # Cấu hình FreeRTOS tĩnh
     ├── Drivers/
     │   ├── MCAL/                # Lớp trừu tượng hóa vi điều khiển (GPIO, PWM, I2C, Timebase, UART)

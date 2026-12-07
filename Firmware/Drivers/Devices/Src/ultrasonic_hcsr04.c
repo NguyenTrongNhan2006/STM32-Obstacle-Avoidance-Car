@@ -1,4 +1,5 @@
 #include "ultrasonic_hcsr04.h"
+#include "ultrasonic_convert.h"
 #include "board_config.h"
 #include "gpio.h"
 #include "timebase.h"
@@ -17,10 +18,7 @@
  * theo datasheet that truoc khi tin vao so do.
  */
 #define ULTRASONIC_TRIG_PULSE_US 10U
-#define ULTRASONIC_MM_NUM        1715U
-#define ULTRASONIC_MM_DEN        10000U
-#define ULTRASONIC_MIN_VALID_MM  20U
-#define ULTRASONIC_MAX_VALID_MM  4000U
+/* Ba hang so quy doi (MM_NUM/MM_DEN, MIN/MAX_VALID_MM) nam o ultrasonic_convert.h. */
 
 static uint32_t echo_timeout_us;
 static uint32_t sample_period_ms;
@@ -143,29 +141,15 @@ status_t ultrasonic_read(sample_t *sample)
         return STATUS_OK;
     }
 
-    /* pulse_us toi da la 65_535 (bo dem 16 bit), nen 65_535 * 1715 = 112_392_525
-     * van nam gon trong uint32_t. */
-    sample->value = (pulse_us * ULTRASONIC_MM_NUM) / ULTRASONIC_MM_DEN;
-
-    /* KEP ve pham vi tin cay thay vi bao loi. Chi mat xung Echo hoac qua
-     * ECHO_TIMEOUT_US moi la that bai cua phep do; mot ket qua nam ngoai dai
-     * datasheet van la BANG CHUNG co that ve khoang cach, chi la khong chinh xac.
-     *
-     * Ca hai huong kep deu lech ve phia an toan:
-     *   < 20 mm   -> bao 20 mm. Nam duoi D_STOP_MM nen FSM vao CAR_STOP roi
-     *                quay ne. Bao SAMPLE_ERROR o day se day xe vao CAR_FAULT,
-     *                tuc dung han va phai rearm bang tay — qua nang cho tinh
-     *                huong "vat can rat sat" ma dang le chi can ne.
+    /* Quy doi + kep ve pham vi tin cay nam o ultrasonic_pulse_to_mm() (thuan C,
+     * co test host). Ca hai huong kep deu lech ve phia an toan:
+     *   < 20 mm   -> bao 20 mm. Nam duoi D_STOP_MM nen FSM vao CAR_STOP roi quay
+     *                ne. Bao SAMPLE_ERROR se day xe vao CAR_FAULT, phai rearm
+     *                bang tay — qua nang cho vat can rat sat.
      *   > 4000 mm -> bao 4000 mm, tuc GAN hon thuc te. Khong bao gio bao xa hon
      *                so do duoc, nen khong the tao ra mot "duong trong" gia.
-     */
-    if (sample->value < ULTRASONIC_MIN_VALID_MM) {
-        sample->value = ULTRASONIC_MIN_VALID_MM;
-    } else if (sample->value > ULTRASONIC_MAX_VALID_MM) {
-        sample->value = ULTRASONIC_MAX_VALID_MM;
-    } else {
-        /* trong dai tin cay, giu nguyen */
-    }
+     * Chi mat xung Echo hoac qua ECHO_TIMEOUT_US moi la that bai cua phep do. */
+    sample->value = ultrasonic_pulse_to_mm(pulse_us);
     sample->status = SAMPLE_OK;
     return STATUS_OK;
 }

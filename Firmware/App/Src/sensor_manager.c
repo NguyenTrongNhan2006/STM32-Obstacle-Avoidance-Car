@@ -1,6 +1,7 @@
 #include "sensor_manager.h"
 #include "app_config.h"
 #include "mpu6050.h"
+#include "range_filter.h"
 #include "ultrasonic_hcsr04.h"
 
 /* Nhip thu khoi tao lai IMU khi driver bao chua san sang. Khong phai deadline
@@ -11,6 +12,7 @@
 
 static uint32_t imu_sampled_ms;
 static uint32_t imu_reinit_ms;
+static range_filter_t range_filter;
 
 QueueHandle_t qRangeMailbox;
 QueueHandle_t qImuMailbox;
@@ -42,6 +44,7 @@ status_t sensor_manager_init(void)
     (void)mpu6050_init(&imu_sensor);
     imu_sampled_ms = 0U;
     imu_reinit_ms = 0U;
+    range_filter_init(&range_filter, D_CLEAR_MM, RANGE_FILTER_CONFIRM_SAMPLES);
     if (qRangeMailbox == NULL) {
         qRangeMailbox = xQueueCreateStatic(1U, sizeof(sample_t), range_storage, &range_control);
         if (qRangeMailbox == NULL) { return STATUS_ERROR; }
@@ -106,6 +109,8 @@ status_t sensor_manager_update(uint32_t now_ms)
         /* Copy nguyen struct: gia tri + don vi + timestamp + status di cung
          * nhau, nguoi doc khong bao gio thay mot mau lai nua cu nua moi.
          * timestamp_ms do driver dat luc chup mau, o day khong duoc lam moi. */
+        /* Loc bat doi xung: "gan" nhan ngay, "thoang" can xac nhan nhieu mau. */
+        range = range_filter_apply(&range_filter, &range);
         (void)xQueueOverwrite(qRangeMailbox, &range);
     }
     /* Tu choi neu chua den han retrigger hoac con phep do dang chay. */

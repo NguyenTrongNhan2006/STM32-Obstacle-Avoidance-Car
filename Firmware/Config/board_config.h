@@ -51,13 +51,30 @@
 #define STATUS_LED_ACTIVE_LEVEL GPIO_PIN_RESET
 #define BUZZER_PORT GPIOB
 #define BUZZER_PIN GPIO_PIN_12 /* [DO] active buzzer + suitable transistor stage */
+/* Module MH-FMD in 低电平触发 tren PCB (anh): kich muc THAP. Mat nguon/kiem tra bang dong ho. */
+#define BUZZER_ACTIVE_HIGH false
+/* OLED 0.96" SSD1306 128x64 giao tiep SPI (module 7 chan GND VDD SCK SDA RES DC CS).
+ * SPI2 (PB13 SCK, PB15 MOSI) khong dung chung bus voi MPU6050 (I2C1) nen loi OLED
+ * khong the lam ket I2C. Chan DC (PB14, cung la MISO cua SPI2 nhung khong dung) va
+ * RES (PB9) la GPIO. Chan CS cua module noi thang GND (chi mot thiet bi tren bus) nen
+ * khong co chan CS trong firmware. NSS cua SPI2 (PB12) la chan buzzer: SPI2 chay NSS
+ * mem, khong dung chan do. [DO] 4.5 MHz = APB1 36 MHz / 8; chua do tren man hinh that.
+ */
+#define OLED_SPI SPI2
+#define OLED_SPI_PORT GPIOB
+#define OLED_SCK_PIN GPIO_PIN_13
+#define OLED_MOSI_PIN GPIO_PIN_15
+#define OLED_DC_PORT GPIOB
+#define OLED_DC_PIN GPIO_PIN_14
+#define OLED_RES_PORT GPIOB
+#define OLED_RES_PIN GPIO_PIN_9
 #define DEBUG_UART USART1
 #define DEBUG_UART_PORT GPIOA
 #define DEBUG_TX_PIN GPIO_PIN_9
 #define DEBUG_RX_PIN GPIO_PIN_10
 #define DEBUG_BAUD 115200UL
 /* Owners: pwm -> TIM3; timebase -> TIM2 capture;
- * i2c -> I2C1; uart_debug -> USART1; exti -> EXTI8; TIM4 spare.
+ * i2c -> I2C1; spi_oled -> SPI2; uart_debug -> USART1; exti -> EXTI8; TIM4 spare.
  * SysTick -> kernel + HAL tick wrapper. No timer/bus may have two owners.
  * [CO DINH] CMSIS priorities: smaller number is more urgent.
  * ISR using RTOS FromISR APIs must use a number >= 5 (and <= 15).

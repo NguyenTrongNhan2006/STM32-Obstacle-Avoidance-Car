@@ -1,5 +1,6 @@
 #include "robot_car.h"
 #include "app_config.h"
+#include "board_config.h"
 #include "buzzer.h"
 #include "motor_tb6612.h"
 #include "obstacle_avoidance.h"
@@ -8,6 +9,7 @@
 #include "status_led.h"
 
 static avoidance_context_t avoidance;
+static volatile car_state_t published_state = CAR_IDLE;   /* chi cho HMI doc */
 static bool safety_was_clear;
 
 static uint8_t speed_for(motor_cmd_t command)
@@ -46,14 +48,15 @@ static buzzer_pattern_t sound_for(car_state_t state)
 
 status_t robot_car_init(void)
 {
-    const motor_config_t config = { .is_safe = safety_is_clear_to_run };
-    const buzzer_config_t sound = { .active_high = true };
+    const motor_config_t config = { .is_safe = safety_is_clear_to_run,
+                                  .raise_stby = safety_raise_stby_if_clear };
+    const buzzer_config_t sound = { .active_high = BUZZER_ACTIVE_HIGH };
     if (safety_init() != STATUS_OK || sensor_manager_init() != STATUS_OK ||
         obstacle_avoidance_init(&avoidance) != STATUS_OK) { return STATUS_ERROR; }
     safety_was_clear = false;
     (void)status_led_init();
-    /* [DO] active_high phu thuoc tang transistor: NPN low-side -> true,
-     * PNP high-side -> false. Do bang dong ho truoc khi tin vao mau coi. */
+    /* Cuc tinh lay tu board_config.h (BUZZER_ACTIVE_HIGH, theo nhan PCB) — [DO]
+     * can xac nhan bang dong ho vi chua thu tren module that. */
     (void)buzzer_init(&sound);
     return motor_init(&config);
 }
@@ -78,14 +81,22 @@ status_t robot_car_update(uint32_t now_ms)
      * previous command.
      */
     if (sensor_manager_get_latest(&range, &imu) == STATUS_OK) {
-        (void)obstacle_avoidance_update(&avoidance, &range, &imu, now_ms, &request);
+        const avoidance_input_t input = { .range = &range, .imu = &imu,
+                                          .safety_clear = safe_now, .now_ms = now_ms };
+        (void)obstacle_avoidance_update(&avoidance, &input, &request);
     }
+    published_state = avoidance.state;
     (void)status_led_set(pattern_for(avoidance.state));
-    /* Chi ghi y dinh; tBuzzer moi la task cham vao chan coi. */
+    /* Chi ghi y dinh; tHmi moi la task cham vao chan coi. */
     (void)buzzer_set(sound_for(avoidance.state));
 
     /* Sole motor command boundary in the App: exactly one call per update, on
      * every path. motor_apply still re-checks the safety predicate itself.
      */
     return motor_apply(request, speed_for(request));
+}
+
+car_state_t robot_car_state(void)
+{
+    return published_state;
 }

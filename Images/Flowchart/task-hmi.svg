@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="720" viewBox="0 0 1060 720" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1060" height="720" fill="white"/>
+<text x="30" y="28.0" font-size="22" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">FLW-02D — tHmi (P0, 100 ms) = log UART + buzzer</text>
+<text x="30" y="56.0" font-size="13" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">task_hmi() trong Core/Src/main.c (gộp từ tLog + tBuzzer)</text>
+<rect x="180" y="100" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="122.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">tHmi — mỗi 100 ms</text>
+<polyline points="330,144 330,178" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="178" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="201.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">buzzer_update(now_ms)</text>
+<rect x="545" y="175.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="193.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Chạy TRƯỚC: ngắn, không block; đẩy mẫu còi</text>
+<text x="792.5" y="208.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">theo deadline (bước là bội của 100 ms)</text>
+<polyline points="530,201.0 545,201.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,224 330,258" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="258" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="281.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">bits = egSafety (đọc)</text>
+<polyline points="330,304 330,338" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,338.0 540.0,378.0 330,418.0 120.0,378.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="370.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">bits đổi so với lần in trước</text>
+<text x="330" y="385.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">hoặc đã ≥ 1 s?</text>
+<rect x="560" y="352.0" width="480" height="52" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="370.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → in log bên dưới</text>
+<text x="800.0" y="385.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → bỏ qua log, chỉ chờ</text>
+<polyline points="540,378.0 560,378.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,418 330,452" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="452" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="475.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">uart_log: safety= · range_st= · imu_st=</text>
+<rect x="545" y="449.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="467.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">range_mm/range_age_ms chỉ in khi SAMPLE_OK;</text>
+<text x="792.5" y="482.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">yaw_dps/tilt_fault chỉ in khi IMU OK</text>
+<polyline points="530,475.0 545,475.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,498 330,532" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="532" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="555.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">uart_log: motor_st= (0 = OK, 3 = đường safety đã cắt)</text>
+<rect x="545" y="529.0" width="495" height="52" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="547.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">UART là busy-wait, tối đa 20 ms mỗi lần gọi:</text>
+<text x="792.5" y="562.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">UART kẹt có thể làm trễ bước còi (ước lượng, chưa đo)</text>
+<polyline points="530,555.0 545,555.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,578 330,612" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="180" y="612" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="634.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xTaskDelayUntil(100 ms)</text>
+<polyline points="180,634.0 60,634.0 60,201.0 130,201.0" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#a-b)"/>
+<rect x="46.1" y="390.2" width="27.8" height="32.6" fill="white" fill-opacity="0.92" rx="3"/>
+<text x="60" y="399.4" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lặp</text>
+<text x="60" y="413.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lại</text>
+<text x="30" y="706.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">Nguồn: Firmware/Core/Src/main.c, App/Src/*.c. Chu kỳ là [DO], chưa đo trên board. tHmi không nằm trong ALIVE mask.</text>
+</svg>

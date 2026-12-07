@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1062" viewBox="0 0 1060 1062" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1060" height="1062" fill="white"/>
+<text x="30" y="28.0" font-size="22" text-anchor="start" dominant-baseline="central" fill="#0f172a" font-weight="bold">FLW-02B — tSensor (P2, 10 ms)</text>
+<text x="30" y="56.0" font-size="13" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">sensor_manager_update() trong App/Src/sensor_manager.c; producer DUY NHẤT của hai mailbox</text>
+<rect x="180" y="100" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="122.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">tSensor — mỗi 10 ms</text>
+<polyline points="330,144 330,178" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,178.0 540.0,218.0 330,258.0 120.0,218.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="210.2" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">ultrasonic_read() = STATUS_OK</text>
+<text x="330" y="225.8" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">(đã có kết luận, kể cả mất echo)?</text>
+<rect x="560" y="183.5" width="480" height="69" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="203.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → lọc rồi publish (cả mẫu TIMEOUT/ERROR:</text>
+<text x="800.0" y="218.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">mailbox đứng yên sẽ thành STALE)</text>
+<text x="800.0" y="232.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → bỏ qua, sang ultrasonic_request()</text>
+<polyline points="540,218.0 560,218.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,258 330,292" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="292" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="315.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">range_filter_apply()</text>
+<rect x="545" y="280.5" width="495" height="69" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="300.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">'Gần' (&lt; D_CLEAR 350 mm): nhận ngay</text>
+<text x="792.5" y="315.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">'Thoáng': cần 3 mẫu OK liên tiếp [DO]</text>
+<text x="792.5" y="329.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Mẫu không OK đi thẳng qua, cắt chuỗi xác nhận</text>
+<polyline points="530,315.0 545,315.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,338 330,372" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="372" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="395.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xQueueOverwrite(qRangeMailbox)</text>
+<rect x="545" y="375.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="395.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">bản copy: value + unit + timestamp (lúc chụp) + status</text>
+<polyline points="530,395.0 545,395.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,418 330,452" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="452" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="475.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">ultrasonic_request()</text>
+<rect x="545" y="455.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="475.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Trigger đo kế tiếp nếu đã đến hạn (range 60 ms)</text>
+<polyline points="530,475.0 545,475.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,498 330,532" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,532.0 540.0,572.0 330,612.0 120.0,572.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="572.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Đã qua 10 ms kể từ lần lấy mẫu IMU?</text>
+<rect x="560" y="552.0" width="480" height="40" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="572.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → bỏ qua cả nhánh IMU, sang check-in</text>
+<polyline points="540,572.0 560,572.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,612 330,646" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,646.0 540.0,686.0 330,726.0 120.0,686.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="686.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">MPU6050 đã init nhưng chưa hiệu chuẩn?</text>
+<rect x="560" y="651.5" width="480" height="69" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="671.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → 1 mẫu hiệu chuẩn gyro (64 mẫu, ≥ 0,64 s)</text>
+<text x="800.0" y="686.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">rồi thoát; chưa publish SAMPLE_OK</text>
+<text x="800.0" y="700.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → đọc IMU bên dưới</text>
+<polyline points="540,686.0 560,686.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,726 330,760" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<polygon points="330,760.0 540.0,800.0 330,840.0 120.0,800.0" fill="#fef9c3" stroke="#334155" stroke-width="1.6"/>
+<text x="330" y="800.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">mpu6050_read() = STATUS_OK?</text>
+<rect x="560" y="765.5" width="480" height="69" rx="6" fill="#fef9c3" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="800.0" y="785.7" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Có → xQueueOverwrite(qImuMailbox)</text>
+<text x="800.0" y="800.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Không → mailbox giữ mẫu cũ (sẽ stale → SENSOR_FAULT);</text>
+<text x="800.0" y="814.3" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">thử mpu6050_init() lại mỗi 500 ms</text>
+<polyline points="540,800.0 560,800.0" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#a-o)"/>
+<polyline points="330,840 330,874" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="130" y="874" width="400" height="46" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="897.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">safety_check_in(ALIVE_BIT_SENSOR)</text>
+<rect x="545" y="877.0" width="495" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="792.5" y="897.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">Check-in SAU khi xong việc, không phải khi vào hàm</text>
+<polyline points="530,897.0 545,897.0" fill="none" stroke="#4b5563" stroke-width="1.8" marker-end="url(#a-g)"/>
+<polyline points="330,920 330,954" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#a-k)"/>
+<rect x="180" y="954" width="300" height="44" rx="22" fill="#dbeafe" stroke="#334155" stroke-width="1.6"/>
+<text x="330.0" y="976.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">xTaskDelayUntil(10 ms)</text>
+<polyline points="180,976.0 60,976.0 60,218.0 120,218.0" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#a-b)"/>
+<rect x="46.1" y="569.7" width="27.8" height="32.6" fill="white" fill-opacity="0.92" rx="3"/>
+<text x="60" y="578.9" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lặp</text>
+<text x="60" y="593.1" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0f172a" font-weight="normal">lại</text>
+<text x="30" y="1048.0" font-size="11" text-anchor="start" dominant-baseline="central" fill="#475569" font-weight="normal">Nguồn: Firmware/Core/Src/main.c, App/Src/*.c. Chu kỳ là [DO], chưa đo trên board.</text>
+</svg>

@@ -16,7 +16,7 @@
  * trong). Do la mot quyet dinh ve quyen so huu timer, phai chot trong
  * board_config.h truoc khi viet code.
  *
- * DO PHAN GIAI: buzzer_update() duoc goi tu tBuzzer o nhip TASK_BUZZER_PERIOD_MS
+ * DO PHAN GIAI: buzzer_update() duoc goi tu tHmi o nhip TASK_HMI_PERIOD_MS
  * = 100 ms. Moi buoc trong mau BAT BUOC la boi cua 100 ms — dat 60 ms thi no
  * van keo dai 100 ms va ca mau bi lech. Co _Static_assert ben duoi giu luat nay.
  * ============================================================================ */
@@ -40,16 +40,16 @@ static const buzzer_step_t pattern_fault[] = {
     { true, 200U }, { false, 200U }
 };
 
-_Static_assert(TASK_BUZZER_PERIOD_MS == 100U,
-               "Moi buoc trong cac mau coi la boi cua 100 ms; doi chu ky tBuzzer thi phai tinh lai");
+_Static_assert(TASK_HMI_PERIOD_MS == 100U,
+               "Moi buoc trong cac mau coi la boi cua 100 ms; doi chu ky tHmi thi phai tinh lai");
 
 static bool drive_active_high;
 static bool initialized;
-/* Mau duoc yeu cau. tDecision ghi qua buzzer_set(), tBuzzer doc trong
+/* Mau duoc yeu cau. tDecision ghi qua buzzer_set(), tHmi doc trong
  * buzzer_update(). Mot writer, mot reader, kieu enum vua mot word nen ghi/doc
  * nguyen tu tren Cortex-M3 — khong can mailbox hay khoa cho mot bien quan sat. */
 static volatile buzzer_pattern_t requested = BUZZER_SILENT;
-/* CAR_STOP co the chi keo dai 20 ms, ngan hon chu ky tBuzzer 100 ms.
+/* CAR_STOP co the chi keo dai 20 ms, ngan hon chu ky tHmi 100 ms.
  * Giu mot su kien cho den khi task chu so huu GPIO bat dau mau canh bao. */
 static volatile bool obstacle_pending;
 static buzzer_pattern_t active = BUZZER_SILENT;
@@ -111,7 +111,7 @@ status_t buzzer_set(buzzer_pattern_t pattern)
 }
 
 /* Non-blocking tuyet doi: mot lan goi chi day mau tien mot buoc neu da den han
- * roi tra ve. KHONG bao gio cho het thoi luong mot tieng bip — tBuzzer chay o
+ * roi tra ve. KHONG bao gio cho het thoi luong mot tieng bip — tHmi chay o
  * priority 0 nen mot vong cho o day se doi CPU voi Idle task.
  */
 status_t buzzer_update(uint32_t now_ms)
@@ -122,7 +122,7 @@ status_t buzzer_update(uint32_t now_ms)
     if (!initialized) { return STATUS_NOT_READY; }
 
     /* FAULT va SILENT luon uu tien. Mau OBSTACLE da bat dau phai phat het mot
-     * lan, ke ca FSM chuyen sang TURN truoc khi tBuzzer duoc lap lich. */
+     * lan, ke ca FSM chuyen sang TURN truoc khi tHmi duoc lap lich. */
     if (((requested == BUZZER_FAULT || requested == BUZZER_SILENT) &&
          requested != active) ||
         (active != BUZZER_OBSTACLE &&

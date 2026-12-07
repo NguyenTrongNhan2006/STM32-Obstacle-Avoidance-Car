@@ -140,7 +140,7 @@ Ba lớp bảo vệ, độc lập nhau:
 
 | Tầng | Thư mục | Trạng thái |
 | --- | --- | --- |
-| ① Core | `Firmware/Core/{Inc,Src}/` | ✅ boot, clock 72 MHz, 5 task, SysTick wrapper |
+| ① Core | `Firmware/Core/{Inc,Src}/` | ✅ boot, clock 72 MHz, 4 task, SysTick wrapper |
 | ② App | `Firmware/App/{Inc,Src}/` | ⚠️ `obstacle_avoidance` + `safety_monitor` + `robot_car` đã có logic; `sensor_manager_update()` còn `NOT_READY` |
 | ③ Devices | `Firmware/Drivers/Devices/{Inc,Src}/` | ⚠️ API đã chốt, phần lớn thân hàm còn `IMPLEMENT` |
 | ④ MCAL | `Firmware/Drivers/MCAL/{Inc,Src}/` | ⚠️ `gpio` + `timebase` + `uart_debug` chạy; `pwm`/`i2c`/`exti` còn stub |

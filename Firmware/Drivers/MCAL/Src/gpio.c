@@ -4,6 +4,11 @@ void gpio_emergency_stop(void)
     __HAL_RCC_GPIOB_CLK_ENABLE();
     HAL_GPIO_WritePin(MOTOR_STBY_PORT, MOTOR_STBY_PIN, GPIO_PIN_RESET);
 }
+void gpio_stby_raise(void)
+{
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    HAL_GPIO_WritePin(MOTOR_STBY_PORT, MOTOR_STBY_PIN, GPIO_PIN_SET);
+}
 status_t gpio_init(void)
 {
     GPIO_InitTypeDef cfg = {0};
@@ -13,7 +18,9 @@ status_t gpio_init(void)
     __HAL_RCC_AFIO_CLK_ENABLE();
     gpio_emergency_stop();
     HAL_GPIO_WritePin(GPIOB, MOTOR_AIN1_PIN | MOTOR_AIN2_PIN |
-                     MOTOR_BIN1_PIN | MOTOR_BIN2_PIN | BUZZER_PIN, GPIO_PIN_RESET);
+                     MOTOR_BIN1_PIN | MOTOR_BIN2_PIN, GPIO_PIN_RESET);
+    /* Buzzer o muc "tat" ngay tu dau (active-low: tat = HIGH), neu khong no keu tu gpio_init. */
+    HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, BUZZER_ACTIVE_HIGH ? GPIO_PIN_RESET : GPIO_PIN_SET);
     cfg.Pin = MOTOR_STBY_PIN | MOTOR_AIN1_PIN | MOTOR_AIN2_PIN |
               MOTOR_BIN1_PIN | MOTOR_BIN2_PIN | BUZZER_PIN;
     cfg.Mode = GPIO_MODE_OUTPUT_PP;
